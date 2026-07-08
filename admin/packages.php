@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 if (insert('packages', $data)) {
                     setFlash('success', 'Paket berhasil ditambahkan');
-                    logActivity('ADD_PACKAGE', "Name: {$data['name']}");
+                    logActivity('ADD_PACKAGE', 'Name: ' . $data['name']);
                 } else {
                     setFlash('error', 'Gagal menambahkan paket');
                 }
@@ -110,17 +110,15 @@ ob_start();
 ?>
 
 <?php if (!$mikrotikConnected): ?>
-<div style="background: rgba(255, 0, 0, 0.1); border: 1px solid #ff4444; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
-    <div style="display: flex; align-items: center; gap: 10px; color: #ff6666;">
-        <i class="fas fa-exclamation-triangle" style="font-size: 1.2rem;"></i>
-        <div>
-            <strong>Gagal terhubung ke MikroTik!</strong>
-            <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: #ffaaaa;">
-                Profile yang ditampilkan adalah profil default. 
-                Silakan periksa pengaturan MikroTik di <a href="settings.php" style="color: #66ccff;">Settings</a> 
-                untuk memastikan kredensial benar.
-            </p>
-        </div>
+<div class="alert alert-error">
+    <i class="fas fa-exclamation-triangle" style="font-size: 1.2rem; margin-right: 10px;"></i>
+    <div>
+        <strong>Gagal terhubung ke MikroTik!</strong>
+        <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: var(--text-secondary);">
+            Profile yang ditampilkan adalah profil default. 
+            Silakan periksa pengaturan MikroTik di <a href="settings.php" style="color: var(--neon-cyan); font-weight: 600; text-decoration: none;">Settings</a> 
+            untuk memastikan kredensial benar.
+        </p>
     </div>
 </div>
 <?php endif; ?>
