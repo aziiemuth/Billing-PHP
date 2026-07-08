@@ -2,7 +2,7 @@
 // Step 2: Database Setup
 ?>
 
-<h2>🗄️ Database Setup</h2>
+<h2><i class="fas fa-database"></i> Database Setup</h2>
 <p style="margin-bottom: 20px; color: #666;">Setup koneksi database untuk Athiief Billing.</p>
 
 <form method="POST" action="install.php?step=2">
@@ -31,8 +31,8 @@
     </div>
     
     <div style="display: flex; gap: 10px; margin-top: 20px;">
-        <a href="install.php?step=1" class="btn btn-secondary">← Kembali</a>
-        <button type="submit" class="btn btn-primary">Test Connection & Lanjut →</button>
+        <a href="install.php?step=1" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Kembali</a>
+        <button type="submit" class="btn btn-primary">Test Connection & Lanjut <i class="fas fa-arrow-right"></i></button>
     </div>
 </form>
 

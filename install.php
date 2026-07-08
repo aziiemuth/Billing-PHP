@@ -4,6 +4,11 @@
  * Wizard-based installer for easy hosting deployment
  */
 
+// Prevent caching
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Cache-Control: post-check=0, pre-check=0", false);
+header("Pragma: no-cache");
+
 session_start();
 
 // Installer steps
@@ -674,6 +679,7 @@ function insertDefaultData()
             max-width: 800px;
             width: 100%;
             overflow: hidden;
+            color: #333;
         }
 
         .header {
@@ -845,7 +851,7 @@ function insertDefaultData()
 <body>
     <div class="container">
         <div class="header">
-            <h1>ðŸš€ Athiief Billing Installer</h1>
+            <h1><i class="bi bi-rocket-takeoff" style="margin-right: 10px;"></i>Athiief Billing Installer</h1>
             <p>ISP Management System - Simple Version</p>
         </div>
 
@@ -860,9 +866,9 @@ function insertDefaultData()
         <div class="content">
             <?php if ($installed): ?>
                 <div class="alert alert-success">
-                    <h3>âœ… Sudah Terinstall!</h3>
+                    <h3><i class="bi bi-check-circle" style="margin-right: 10px;"></i>Sudah Terinstall!</h3>
                     <p>Aplikasi Athiief Billing sudah terinstall di server ini.</p>
-                    <p>Silakan <a href="admin/login.php">Login ke Admin Panel</a></p>
+                    <p>Silakan <a href="admin/login.php" style="color: #667eea; text-decoration: none; font-weight: 600;">Login ke Admin Panel</a></p>
                 </div>
             <?php else: ?>
                 <?php if (isset($error)): ?>

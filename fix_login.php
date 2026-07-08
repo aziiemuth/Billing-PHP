@@ -1,0 +1,198 @@
+<?php
+$file = "c:/xampp/htdocs/billing-php/admin/login.php";
+$lines = file($file);
+
+$newContent = <<<'HTML'
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at top right, #1e1e2f 0%, #0a0a12 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #f1f5f9;
+    }
+
+    .login-wrapper {
+        width: 100%;
+        max-width: 420px;
+        padding: 40px;
+        background: rgba(25, 25, 38, 0.6);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        margin: 20px;
+    }
+
+    .login-header {
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .login-header i {
+        font-size: 3.5rem;
+        background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 15px;
+        display: inline-block;
+        filter: drop-shadow(0 4px 6px rgba(99, 102, 241, 0.3));
+    }
+
+    .login-header h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 0 0 5px 0;
+        color: #ffffff;
+        letter-spacing: -0.5px;
+    }
+
+    .login-header p {
+        color: #94a3b8;
+        font-size: 0.95rem;
+        margin: 0;
+    }
+
+    .form-group {
+        margin-bottom: 24px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        font-size: 0.9rem;
+        color: #cbd5e1;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 14px 16px;
+        background: rgba(15, 15, 26, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        color: #ffffff;
+        font-size: 1rem;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+        background: rgba(15, 15, 26, 0.9);
+    }
+
+    .form-control::placeholder {
+        color: #475569;
+    }
+
+    .btn-primary {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #ffffff;
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-primary:active {
+        transform: translateY(0);
+    }
+
+    .alert {
+        padding: 16px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.95rem;
+    }
+
+    .alert-error {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+    }
+
+    .login-footer {
+        text-align: center;
+        margin-top: 25px;
+        font-size: 0.85rem;
+        color: #64748b;
+    }
+
+    @media (max-width: 480px) {
+        .login-wrapper {
+            padding: 30px 20px;
+            margin: 15px;
+        }
+        .login-header h1 {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+
+<div class="login-wrapper">
+    <div class="login-header">
+        <i class="fas fa-network-wired"></i>
+        <h1><?php echo htmlspecialchars($appName); ?></h1>
+        <p>ISP Management System</p>
+    </div>
+
+    <?php if (hasFlash('error')): ?>
+        <div class="alert alert-error">
+            <i class="fas fa-exclamation-circle" style="font-size: 1.2rem;"></i>
+            <?php echo htmlspecialchars(getFlash('error')); ?>
+        </div>
+    <?php endif; ?>
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="<?php echo generateCsrfToken(); ?>">
+        
+        <div class="form-group">
+            <label class="form-label">Username</label>
+            <input type="text" name="username" class="form-control" placeholder="Masukkan username" required autofocus>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" placeholder="Masukkan password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+    </form>
+
+    <div class="login-footer">
+        <p><i class="fas fa-shield-alt"></i> Ganti password setelah login pertama!</p>
+    </div>
+</div>
+HTML;
+
+array_splice($lines, 47, 77, array($newContent . "\n"));
+file_put_contents($file, implode("", $lines));
+?>

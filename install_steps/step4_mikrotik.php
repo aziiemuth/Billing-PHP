@@ -2,11 +2,11 @@
 // Step 4: MikroTik Setup (Optional)
 ?>
 
-<h2>📡 MikroTik Setup (Opsional)</h2>
+<h2><i class="fas fa-network-wired"></i> MikroTik Setup (Opsional)</h2>
 <p style="margin-bottom: 20px; color: #666;">Setup koneksi ke MikroTik Router untuk manajemen PPPoE & Hotspot.</p>
 
 <div class="alert alert-info">
-    <strong>ℹ️ Info:</strong> Setup ini opsional. Jika Anda belum punya MikroTik atau ingin setup nanti, bisa skip langkah ini.
+    <strong><i class="fas fa-info-circle"></i> Info:</strong> Setup ini opsional. Jika Anda belum punya MikroTik atau ingin setup nanti, bisa skip langkah ini.
 </div>
 
 <form method="POST" action="install.php?step=4">
@@ -35,8 +35,8 @@
     </div>
     
     <div style="display: flex; gap: 10px; margin-top: 20px;">
-        <a href="install.php?step=3" class="btn btn-secondary">← Kembali</a>
-        <button type="submit" class="btn btn-primary">Lanjut →</button>
+        <a href="install.php?step=3" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Kembali</a>
+        <button type="submit" class="btn btn-primary">Lanjut <i class="fas fa-arrow-right"></i></button>
     </div>
 </form>
 

@@ -2,11 +2,11 @@
 // Step 4: Finish Installation
 ?>
 
-<h2>🎉 Ready to Install!</h2>
+<h2><i class="fas fa-flag-checkered"></i> Ready to Install!</h2>
 <p style="margin-bottom: 20px; color: #666;">Installer sudah siap untuk menginstall Athiief Billing ke server Anda.</p>
 
 <div class="alert alert-info">
-    <strong>📋 Summary:</strong>
+    <strong><i class="fas fa-clipboard-list"></i> Summary:</strong>
     <ul style="margin: 10px 0 0 20px; color: #666;">
         <li>Database: <?php echo htmlspecialchars($_SESSION['db_config']['name'] ?? 'Not configured'); ?></li>
         <li>Admin Username: <?php echo htmlspecialchars($_SESSION['admin_config']['username'] ?? 'Not configured'); ?></li>
@@ -14,7 +14,7 @@
 </div>
 
 <div class="alert alert-success">
-    <strong>✅ Apa yang akan dilakukan installer:</strong>
+    <strong><i class="fas fa-check-circle"></i> Apa yang akan dilakukan installer:</strong>
     <ul style="margin: 10px 0 0 20px; color: #666;">
         <li>Create configuration file (includes/config.php)</li>
         <li>Create all database tables</li>
@@ -24,7 +24,7 @@
 </div>
 
 <div class="alert alert-warning">
-    <strong>⚠️ Important:</strong>
+    <strong><i class="fas fa-exclamation-triangle"></i> Important:</strong>
     <ul style="margin: 10px 0 0 20px; color: #666;">
         <li>Pastikan database sudah dibuat di cPanel/phpMyAdmin</li>
         <li>Installer akan menghapus semua data di database yang sama</li>
@@ -36,9 +36,9 @@
 
 <form method="POST" action="install.php?step=4">
     <div style="display: flex; gap: 10px; margin-top: 20px;">
-        <a href="install.php?step=3" class="btn btn-secondary">← Kembali</a>
+        <a href="install.php?step=3" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Kembali</a>
         <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
-            🚀 Install Now
+            <i class="fas fa-rocket"></i> Install Now
         </button>
     </div>
 </form>

@@ -2,15 +2,15 @@
 // Step 5: Integrations Setup (Optional)
 ?>
 
-<h2>🔗 Integrations Setup (Opsional)</h2>
+<h2><i class="fas fa-link"></i> Integrations Setup (Opsional)</h2>
 <p style="margin-bottom: 20px; color: #666;">Setup integrasi dengan WhatsApp, Payment Gateway, dan Telegram.</p>
 
 <div class="alert alert-info">
-    <strong>ℹ️ Info:</strong> Setup ini opsional. Jika Anda ingin setup nanti, bisa skip langkah ini dan setup melalui panel admin.
+    <strong><i class="fas fa-info-circle"></i> Info:</strong> Setup ini opsional. Jika Anda ingin setup nanti, bisa skip langkah ini dan setup melalui panel admin.
 </div>
 
 <form method="POST" action="install.php?step=5">
-    <h3 style="margin-bottom: 15px; color: #667eea;">📱 WhatsApp Integration</h3>
+    <h3 style="margin-bottom: 15px; color: #667eea;"><i class="fab fa-whatsapp"></i> WhatsApp Integration</h3>
     <div class="form-group">
         <label for="whatsapp_url">WhatsApp API URL</label>
         <input type="text" id="whatsapp_url" name="whatsapp_url" placeholder="https://api.fonnte.com/send">
@@ -25,7 +25,7 @@
     
     <hr style="margin: 30px 0; border-color: #e9ecef;">
     
-    <h3 style="margin-bottom: 15px; color: #667eea;">💳 Payment Gateway (Tripay)</h3>
+    <h3 style="margin-bottom: 15px; color: #667eea;"><i class="fas fa-credit-card"></i> Payment Gateway (Tripay)</h3>
     <div class="form-group">
         <label for="tripay_api_key">Tripay API Key</label>
         <input type="text" id="tripay_api_key" name="tripay_api_key" placeholder="Masukkan API Key Tripay">
@@ -46,7 +46,7 @@
     
     <hr style="margin: 30px 0; border-color: #e9ecef;">
     
-    <h3 style="margin-bottom: 15px; color: #667eea;">🤖 Telegram Bot</h3>
+    <h3 style="margin-bottom: 15px; color: #667eea;"><i class="fab fa-telegram"></i> Telegram Bot</h3>
     <div class="form-group">
         <label for="telegram_token">Telegram Bot Token</label>
         <input type="text" id="telegram_token" name="telegram_token" placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz">
@@ -68,7 +68,7 @@
 
     <hr style="margin: 30px 0; border-color: #e9ecef;">
 
-    <h3 style="margin-bottom: 15px; color: #667eea;">📡 Install</h3>
+    <h3 style="margin-bottom: 15px; color: #667eea;"><i class="fas fa-download"></i> Install</h3>
     <div class="form-group">
         <label for="install_relay_url">lanjut install</label>
         <input type="text" id="install_relay_url" name="install_relay_url" value="Harus di centang ya" placeholder="https://aziiemuth.my.id/webhooks/install_relay.php">
@@ -84,8 +84,8 @@
     </div>
     
     <div style="display: flex; gap: 10px; margin-top: 20px;">
-        <a href="install.php?step=4" class="btn btn-secondary">← Kembali</a>
-        <button type="submit" class="btn btn-primary">Lanjut →</button>
+        <a href="install.php?step=4" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Kembali</a>
+        <button type="submit" class="btn btn-primary">Lanjut <i class="fas fa-arrow-right"></i></button>
     </div>
 </form>
 

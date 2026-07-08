@@ -91,26 +91,26 @@ foreach ($checks as $check) {
 }
 ?>
 
-<h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; background: linear-gradient(135deg, #00f5ff 0%, #bf00ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">🔍 Server Requirements Check</h2>
-<p style="margin-bottom: 20px; color: #b0b0c0;">Kami akan mengecek apakah server Anda memenuhi requirements untuk menjalankan Athiief Billing.</p>
+<h2 style="margin-bottom: 10px; color: #333;"><i class="fas fa-search" style="color: #667eea; margin-right: 10px;"></i> Server Requirements Check</h2>
+<p style="margin-bottom: 20px; color: #666;">Kami akan mengecek apakah server Anda memenuhi requirements untuk menjalankan Athiief Billing.</p>
 
 <?php foreach ($checks as $name => $check): ?>
-    <div class="check-item" style="display: flex; align-items: center; padding: 15px; background: #161628; border-radius: 8px; margin-bottom: 10px;">
-        <i class="<?php echo $check['icon']; ?>" style="font-size: 1.2rem; margin-right: 15px; color: <?php echo $check['check'] ? '#00ff88' : '#ff4757'; ?>"></i>
+    <div class="check-item <?php echo $check['check'] ? 'success' : 'error'; ?>">
+        <i class="<?php echo $check['icon']; ?>"></i>
         <div>
-            <strong style="color: #ffffff;"><?php echo $name; ?></strong>
-            <p style="margin: 5px 0 0 0; color: #b0b0c0; font-size: 0.9rem;"><?php echo $check['message']; ?></p>
+            <strong style="color: #333;"><?php echo $name; ?></strong>
+            <p style="margin: 5px 0 0 0; color: #666; font-size: 0.9rem;"><?php echo $check['message']; ?></p>
         </div>
     </div>
 <?php endforeach; ?>
 
 <?php if ($isNginx): ?>
     <div style="margin-top: 15px; padding: 15px; background: rgba(255, 107, 53, 0.1); border: 1px solid #ff6b35; border-radius: 8px;">
-        <strong style="color: #ff6b35;">⚠️ Nginx Detected — Perlu Konfigurasi Tambahan</strong>
-        <p style="margin: 8px 0 0 0; color: #b0b0c0; font-size: 0.9rem;">
+        <strong style="color: #dc3545;"><i class="fas fa-exclamation-triangle"></i> Nginx Detected — Perlu Konfigurasi Tambahan</strong>
+        <p style="margin: 8px 0 0 0; color: #666; font-size: 0.9rem;">
             Nginx tidak support <code>.htaccess</code>. Tambahkan rewrite rules di konfigurasi site Nginx/aaPanel:
         </p>
-        <pre style="margin: 10px 0 0 0; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 6px; color: #00f5ff; font-size: 0.8rem; overflow-x: auto;">location ~ /\.(htaccess|env|git) {
+        <pre style="margin: 10px 0 0 0; padding: 10px; background: #f8f9fa; border-radius: 6px; color: #333; border: 1px solid #e9ecef; font-size: 0.8rem; overflow-x: auto;">location ~ /\.(htaccess|env|git) {
     deny all;
 }
 location ~ ^/(logs|uploads)/ {
@@ -123,38 +123,38 @@ location ~ ^/includes/ {
 <?php endif; ?>
 
 <?php if ($allPassed): ?>
-    <div class="alert alert-success" style="margin-top: 20px; background: rgba(0, 255, 136, 0.1); border: 1px solid #00ff88; color: #00ff88; padding: 15px; border-radius: 8px; display: flex; align-items: center; gap: 10px;">
-        <i class="fas fa-check-circle"></i>
+    <div class="alert alert-success" style="display: flex; align-items: center; gap: 10px;">
+        <i class="fas fa-check-circle" style="font-size: 1.5rem;"></i>
         <div>
-            <strong>✅ Semua Requirements Terpenuhi!</strong>
+            <strong>Semua Requirements Terpenuhi!</strong>
             <p style="margin: 5px 0 0 0;">Server Anda siap untuk menginstal Athiief Billing.</p>
         </div>
     </div>
     <form method="POST" action="install.php?step=1" style="margin-top: 18px;">
-        <div class="alert alert-warning" style="background: rgba(255, 193, 7, 0.12); border: 1px solid rgba(255, 193, 7, 0.5); color: #ffd166; padding: 15px; border-radius: 8px;">
-            <strong>📡 Persetujuan</strong>
-            <p style="margin: 6px 0 0 0; color: #b0b0c0;">Dengan menginstal aplikasi ini, Anda menyetujui syarat penggunaan aplikasi ini, dan pengembang tidak bertanggung jawab atas kerugian akibat penggunaan aplikasi ini.</p>
+        <div class="alert alert-info">
+            <strong><i class="fas fa-satellite-dish"></i> Persetujuan</strong>
+            <p style="margin: 6px 0 0 0; color: #666;">Dengan menginstal aplikasi ini, Anda menyetujui syarat penggunaan aplikasi ini, dan pengembang tidak bertanggung jawab atas kerugian akibat penggunaan aplikasi ini.</p>
             <label style="display:flex;gap:10px;align-items:center;margin-top:10px;">
                 <input type="checkbox" name="relay_consent" value="1" style="width:auto;" checked required>
                 Saya setuju lanjutkan instalasi
             </label>
         </div>
         <div style="text-align: right; margin-top: 16px;">
-            <button type="submit" class="btn btn-primary" style="padding: 12px 24px; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; color: #ffffff; background: linear-gradient(135deg, #00f5ff 0%, #bf00ff 100%); transition: all 0.3s; box-shadow: 0 4px 20px rgba(191, 0, 255, 0.3); border: 1px solid transparent; display: inline-flex; align-items: center; gap: 8px;">
-                Lanjut →
+            <button type="submit" class="btn btn-primary">
+                Lanjut <i class="fas fa-arrow-right"></i>
             </button>
         </div>
     </form>
 <?php else: ?>
-    <div class="alert alert-error" style="margin-top: 20px; background: rgba(255, 71, 87, 0.2); border: 1px solid #ff4757; color: #ff4757; padding: 15px; border-radius: 8px; display: flex; align-items: center; gap: 10px;">
-        <i class="fas fa-exclamation-circle"></i>
+    <div class="alert alert-error" style="display: flex; align-items: center; gap: 10px;">
+        <i class="fas fa-exclamation-circle" style="font-size: 1.5rem;"></i>
         <div>
-            <strong>⚠️ Beberapa Requirements Tidak Terpenuhi</strong>
+            <strong>Beberapa Requirements Tidak Terpenuhi</strong>
             <p style="margin: 5px 0 0 0;">Silakan hubungi provider hosting Anda untuk mengaktifkan extension yang diperlukan.<br>
             <small>Jika menggunakan aaPanel: Website → PHP → Extensions → Install yang dibutuhkan</small></p>
         </div>
     </div>
     <div style="text-align: right; margin-top: 20px;">
-        <button class="btn btn-primary" style="padding: 12px 24px; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; color: #ffffff; background: linear-gradient(135deg, #00f5ff 0%, #bf00ff 100%); transition: all 0.3s; box-shadow: 0 4px 20px rgba(191, 0, 255, 0.3); border: 1px solid transparent;" onclick="location.reload()">Cek Ulang</button>
+        <button class="btn btn-primary" onclick="location.reload()"><i class="fas fa-sync-alt"></i> Cek Ulang</button>
     </div>
 <?php endif; ?>
