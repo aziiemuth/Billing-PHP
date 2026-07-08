@@ -11,10 +11,6 @@
   <strong>All-in-one solution for Internet Service Providers with seamless MikroTik and GenieACS integration</strong>
 </p>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/aziiemuth/Billing-PHP/main/assets/sim4.png" alt="Athiief Billing Dashboard" width="100%">
-</p>
-
 ---
 
 ## ✨ Features Overview
@@ -82,11 +78,7 @@ http://your-domain.com/install.php
 
 ---
 
-## 🎨 Admin Dashboard Preview
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/aziiemuth/Billing-PHP/main/assets/sim5.png" alt="Admin Dashboard" width="800">
-</p>
+## 🎨 Admin Dashboard
 
 ### Dashboard Features:
 - 📈 Real-time statistics and charts
@@ -99,10 +91,6 @@ http://your-domain.com/install.php
 ---
 
 ## 🖥️ Customer Portal
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/aziiemuth/Billing-PHP/main/assets/customer-portal.png" alt="Customer Portal" width="800">
-</p>
 
 ### Portal Features:
 - 🔐 Login with phone number
@@ -230,5 +218,3 @@ A dedicated portal for sales agents/resellers to sell hotspot vouchers.
 1. Go to **Sales Users** menu to create sales accounts.
 2. Go to **Sales Users > Paket** to assign which profiles a sales agent can sell and set their prices.
 3. Topup their deposit balance.
-
-![Image](https://github.com/user-attachments/assets/724e5ac2-626e-4f2d-bd1f-1265b70b544f)
