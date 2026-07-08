@@ -199,7 +199,7 @@ $registerModal = '
     <form method="POST" action="' . htmlspecialchars(rtrim(APP_URL, '/') . '/index.php', ENT_QUOTES, 'UTF-8') . '" style="padding:25px;">
       <input type="hidden" name="action" value="public_register">
       <input type="hidden" name="csrf_token" value="' . $csrf . '">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+      <div style="display:grid;grid-template-columns:1fr;gap:15px;">
         <div>
           <label style="display:block;font-size:13px;font-weight:500;color:#cbd5e1;margin-bottom:8px;">Nama Lengkap</label>
           <input name="name" required minlength="3" placeholder="Sesuai KTP" style="width:100%;padding:12px 15px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(15,15,26,0.6);color:#fff;outline:none;transition:all 0.3s;box-sizing:border-box;">
