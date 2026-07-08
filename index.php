@@ -190,42 +190,42 @@ foreach ($packages as $p) {
 $pkgOptions .= '<option value="Lainnya">Lainnya</option>';
 
 $registerModal = '
-<div id="athiiefRegOverlay" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;display:none;align-items:center;justify-content:center;padding:16px;">
-  <div style="width:100%;max-width:520px;background:#0b1220;color:#fff;border:1px solid rgba(34,211,238,.35);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden;font-family:Arial,sans-serif;">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:rgba(34,211,238,.08);border-bottom:1px solid rgba(34,211,238,.18);">
-      <div style="font-weight:800;">Pendaftaran Pelanggan Baru</div>
-      <button type="button" onclick="window.__athiiefCloseRegisterModal && window.__athiiefCloseRegisterModal()" style="background:transparent;border:none;color:#fff;font-size:18px;cursor:pointer;line-height:1;">×</button>
+<div id="athiiefRegOverlay" style="position:fixed;inset:0;background:rgba(10,10,18,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:10000;display:none;align-items:center;justify-content:center;padding:20px;animation:modalFadeIn 0.3s ease;">
+  <div style="width:100%;max-width:520px;background:rgba(25,25,38,0.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;border:1px solid rgba(255,255,255,0.08);border-radius:24px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.1);overflow:hidden;font-family:\'Inter\',system-ui,sans-serif;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 25px;background:rgba(0,0,0,0.2);border-bottom:1px solid rgba(255,255,255,0.05);">
+      <div style="font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:10px;"><i class="fas fa-user-plus" style="color:#00f5ff;"></i> Pendaftaran Pelanggan Baru</div>
+      <button type="button" onclick="window.__athiiefCloseRegisterModal && window.__athiiefCloseRegisterModal()" style="background:transparent;border:none;color:#94a3b8;font-size:24px;cursor:pointer;line-height:1;transition:0.2s;">&times;</button>
     </div>
-    <form method="POST" action="' . htmlspecialchars(rtrim(APP_URL, '/') . '/index.php', ENT_QUOTES, 'UTF-8') . '" style="padding:16px;">
+    <form method="POST" action="' . htmlspecialchars(rtrim(APP_URL, '/') . '/index.php', ENT_QUOTES, 'UTF-8') . '" style="padding:25px;">
       <input type="hidden" name="action" value="public_register">
       <input type="hidden" name="csrf_token" value="' . $csrf . '">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
         <div>
-          <label style="display:block;font-size:12px;color:rgba(255,255,255,.7);margin-bottom:6px;">Nama</label>
-          <input name="name" required minlength="3" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:#fff;">
+          <label style="display:block;font-size:13px;font-weight:500;color:#cbd5e1;margin-bottom:8px;">Nama Lengkap</label>
+          <input name="name" required minlength="3" placeholder="Sesuai KTP" style="width:100%;padding:12px 15px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(15,15,26,0.6);color:#fff;outline:none;transition:all 0.3s;box-sizing:border-box;">
         </div>
         <div>
-          <label style="display:block;font-size:12px;color:rgba(255,255,255,.7);margin-bottom:6px;">No HP (WA)</label>
-          <input name="phone" required minlength="8" placeholder="08xxxx atau 62xxxx" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:#fff;">
+          <label style="display:block;font-size:13px;font-weight:500;color:#cbd5e1;margin-bottom:8px;">No WhatsApp</label>
+          <input name="phone" required minlength="8" placeholder="08xxxxxxxx" style="width:100%;padding:12px 15px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(15,15,26,0.6);color:#fff;outline:none;transition:all 0.3s;box-sizing:border-box;">
         </div>
       </div>
-      <div style="margin-top:12px;">
-        <label style="display:block;font-size:12px;color:rgba(255,255,255,.7);margin-bottom:6px;">Alamat</label>
-        <textarea name="address" required minlength="6" rows="2" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:#fff;resize:vertical;"></textarea>
+      <div style="margin-top:15px;">
+        <label style="display:block;font-size:13px;font-weight:500;color:#cbd5e1;margin-bottom:8px;">Alamat Lengkap</label>
+        <textarea name="address" required minlength="6" rows="2" placeholder="Jalan, RT/RW, Desa, Patokan..." style="width:100%;padding:12px 15px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(15,15,26,0.6);color:#fff;resize:vertical;outline:none;transition:all 0.3s;box-sizing:border-box;"></textarea>
       </div>
-      <div style="margin-top:12px;">
-        <label style="display:block;font-size:12px;color:rgba(255,255,255,.7);margin-bottom:6px;">Paket (opsional)</label>
-        <select name="package" id="athiiefRegPackage" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:#fff;">
+      <div style="margin-top:15px;">
+        <label style="display:block;font-size:13px;font-weight:500;color:#cbd5e1;margin-bottom:8px;">Paket Internet (opsional)</label>
+        <select name="package" id="athiiefRegPackage" style="width:100%;padding:12px 15px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(15,15,26,0.6);color:#fff;outline:none;transition:all 0.3s;box-sizing:border-box;appearance:auto;">
           ' . $pkgOptions . '
         </select>
       </div>
-      <div style="margin-top:12px;">
-        <label style="display:block;font-size:12px;color:rgba(255,255,255,.7);margin-bottom:6px;">Catatan (opsional)</label>
-        <input name="notes" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:#fff;" placeholder="Contoh: lokasi, patokan rumah, jam dihubungi">
+      <div style="margin-top:15px;">
+        <label style="display:block;font-size:13px;font-weight:500;color:#cbd5e1;margin-bottom:8px;">Catatan (opsional)</label>
+        <input name="notes" placeholder="Contoh: Jam ideal pemasangan..." style="width:100%;padding:12px 15px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(15,15,26,0.6);color:#fff;outline:none;transition:all 0.3s;box-sizing:border-box;">
       </div>
-      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
-        <button type="button" onclick="window.__athiiefCloseRegisterModal && window.__athiiefCloseRegisterModal()" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#fff;padding:10px 12px;border-radius:8px;cursor:pointer;">Batal</button>
-        <button type="submit" style="background:#00ff88;border:none;color:#052e1a;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:800;">Kirim</button>
+      <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:25px;">
+        <button type="button" onclick="window.__athiiefCloseRegisterModal && window.__athiiefCloseRegisterModal()" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#cbd5e1;padding:12px 20px;border-radius:12px;cursor:pointer;font-weight:600;transition:all 0.2s;">Batal</button>
+        <button type="submit" style="background:linear-gradient(135deg, #00f5ff 0%, #0088cc 100%);border:none;color:#fff;padding:12px 24px;border-radius:12px;cursor:pointer;font-weight:600;box-shadow:0 4px 15px rgba(0,245,255,0.3);transition:all 0.2s;">Kirim Pendaftaran <i class="fas fa-paper-plane" style="margin-left:5px;"></i></button>
       </div>
     </form>
   </div>

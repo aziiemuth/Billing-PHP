@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once '../includes/auth.php';
 requireTechnicianLogin();
 
@@ -151,7 +151,7 @@ $todayCompleted = fetchOne("
 <body>
     <div class="header">
         <div class="profile-info">
-            <h2>Hai, <?php echo htmlspecialchars($tech['name']); ?> ðŸ‘‹</h2>
+            <h2>Hai, <?php echo htmlspecialchars($tech['name']); ?> <i class="fas fa-hand-sparkles" style="color: var(--primary); font-size: 1.1rem; margin-left: 3px;"></i></h2>
             <p>Teknisi Lapangan</p>
         </div>
         <a href="logout.php" class="btn-logout" onclick="return confirm('Keluar dari aplikasi?');">

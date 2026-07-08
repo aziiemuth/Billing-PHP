@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
@@ -22,7 +22,7 @@
 </head>
 <body>
     <div class="voucher">
-        <div class="emoji">ðŸŒ¸</div>
+        <div class="emoji"><i class="bi bi-flower1" style="color: #ff9a9e;"></i></div>
         <div class="voucher-header">
             <h1>{{hotspotname}}</h1>
         </div>
@@ -40,7 +40,7 @@
                 <div class="value">{{validity}}</div>
             </div>
         </div>
-        <div class="emoji">ðŸŒ¸</div>
+        <div class="emoji"><i class="bi bi-flower1" style="color: #ff9a9e;"></i></div>
         <div class="voucher-footer">
             <div class="price">{{price}}</div>
         </div>
