@@ -254,19 +254,19 @@ ob_start();
     </div>
     <div style="padding: 15px;">
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
-            <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; border-left: 4px solid var(--neon-cyan);">
+            <div style="background: rgba(128,128,128,0.1); padding: 15px; border-radius: 8px; border-left: 4px solid var(--neon-cyan);">
                 <div style="color: var(--text-secondary); font-size: 0.9rem;">Total Sales User</div>
                 <div style="font-size: 1.5rem; font-weight: bold;"><?php echo $salesStats['totalSales']; ?></div>
             </div>
-            <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; border-left: 4px solid var(--neon-purple);">
+            <div style="background: rgba(128,128,128,0.1); padding: 15px; border-radius: 8px; border-left: 4px solid var(--neon-purple);">
                 <div style="color: var(--text-secondary); font-size: 0.9rem;">Voucher Terjual (Hari Ini)</div>
                 <div style="font-size: 1.5rem; font-weight: bold;"><?php echo $salesStats['todayVouchers']; ?></div>
             </div>
-            <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; border-left: 4px solid var(--neon-green);">
+            <div style="background: rgba(128,128,128,0.1); padding: 15px; border-radius: 8px; border-left: 4px solid var(--neon-green);">
                 <div style="color: var(--text-secondary); font-size: 0.9rem;">Omzet (Hari Ini)</div>
                 <div style="font-size: 1.5rem; font-weight: bold;"><?php echo formatCurrency($salesStats['todayRevenue']); ?></div>
             </div>
-            <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; border-left: 4px solid var(--neon-orange);">
+            <div style="background: rgba(128,128,128,0.1); padding: 15px; border-radius: 8px; border-left: 4px solid var(--neon-orange);">
                 <div style="color: var(--text-secondary); font-size: 0.9rem;">Profit (Hari Ini)</div>
                 <div style="font-size: 1.5rem; font-weight: bold;"><?php echo formatCurrency($salesStats['todayProfit']); ?></div>
             </div>
@@ -753,7 +753,7 @@ ob_start();
         border-radius: 14px;
         padding: 16px 14px;
         text-align: center;
-        color: white;
+        color: var(--text-primary);
         transition: transform 0.3s, box-shadow 0.3s;
     }
 

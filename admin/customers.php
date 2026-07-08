@@ -980,7 +980,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 function initMap() {
     // Add map
-    map = L.map('map-picker').setView([-6.200000, 106.816666], 13);
+    map = L.map('map-picker').setView([-8.219239, 114.369227], 13);
     
     // Base layers
     var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -1017,7 +1017,7 @@ function initMap() {
 function initEditMap() {
     if (editMap) return;
     
-    editMap = L.map('edit-map-picker').setView([-6.200000, 106.816666], 13);
+    editMap = L.map('edit-map-picker').setView([-8.219239, 114.369227], 13);
     
     // Base layers
     var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {

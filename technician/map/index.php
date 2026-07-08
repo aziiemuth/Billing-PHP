@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once '../../includes/auth.php';
 requireTechnicianLogin();
 
@@ -343,11 +343,11 @@ foreach ($myTasks as $task) {
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        var map = L.map('map').setView([-6.200000, 106.816666], 13);
+        var map = L.map('map').setView([-8.219239, 114.369227], 13);
 
         // Base layers
         var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: 'Â© OpenStreetMap'
+            attribution: '© OpenStreetMap'
         });
         
         var googleSat = L.tileLayer('https://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', {
@@ -599,8 +599,8 @@ foreach ($myTasks as $task) {
             document.getElementById('locName').value = name;
             
             // Default coords if empty
-            if(!lat) lat = -6.200000;
-            if(!lng) lng = 106.816666;
+            if(!lat) lat = -8.219239;
+            if(!lng) lng = 114.369227;
             
             setTimeout(() => {
                 if(locMap) {

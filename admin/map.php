@@ -486,7 +486,7 @@ let odpLinksCache = [];
 let tempOdpMarker = null;
 
 function initMap() {
-    map = L.map('map').setView([-6.252471, 107.920660], 16);
+    map = L.map('map').setView([-8.219239, 114.369227], 16);
     
     // Google Satellite (Hybrid)
     satelliteLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}',{
@@ -834,7 +834,7 @@ function toggleLayer() {
 }
 
 function resetMap() {
-    map.setView([-6.252471, 107.920660], 16);
+    map.setView([-8.219239, 114.369227], 16);
 }
 
 function useMapCenter() {

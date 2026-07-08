@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Customer Portal Layout Template
  * Base layout for customer portal pages
@@ -72,11 +72,11 @@ ob_start();
             
             /* Text */
             --text-primary: #ffffff;
-            --text-secondary: rgba(255, 255, 255, 0.6);
-            --text-muted: rgba(255, 255, 255, 0.4);
+            --text-secondary: rgba(255, 255, 255, 0.85);
+            --text-muted: rgba(255, 255, 255, 0.6);
             
             /* Border */
-            --border-color: rgba(255, 255, 255, 0.08);
+            --border-color: rgba(255, 255, 255, 0.12);
             --border-glow: rgba(0, 245, 255, 0.3);
             
             /* Shadows */
@@ -103,9 +103,9 @@ ob_start();
             --gradient-success: linear-gradient(135deg, #16a34a 0%, #059669 100%);
             --gradient-warning: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
             --text-primary: #0b1220;
-            --text-secondary: rgba(11, 18, 32, 0.7);
-            --text-muted: rgba(11, 18, 32, 0.5);
-            --border-color: rgba(11, 18, 32, 0.12);
+            --text-secondary: rgba(11, 18, 32, 0.85);
+            --text-muted: rgba(11, 18, 32, 0.6);
+            --border-color: rgba(11, 18, 32, 0.16);
             --border-glow: rgba(11, 95, 255, 0.22);
             --shadow-neon: 0 0 18px rgba(11, 95, 255, 0.18);
             --shadow-card: 0 8px 28px rgba(17, 24, 39, 0.08);
@@ -727,6 +727,14 @@ ob_start();
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body>
+    <script>
+        // Prevent FOUC by applying theme synchronously
+        if (localStorage.getItem('theme') === 'light') {
+            document.body.classList.add('light-theme');
+        } else if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.remove('light-theme');
+        }
+    </script>
     <!-- Customer Sidebar -->
     <div class="sidebar">
         <div class="sidebar-header">
@@ -877,6 +885,18 @@ ob_start();
                     document.querySelector('.sidebar').classList.remove('active');
                 }
             });
+        });
+    
+        // Restore sidebar scroll position
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.querySelector('.sidebar-nav') || document.querySelector('.sidebar');
+            if (sidebar) {
+                const scrollPos = sessionStorage.getItem('sidebarScrollPos');
+                if (scrollPos) sidebar.scrollTop = parseInt(scrollPos, 10);
+                window.addEventListener('beforeunload', () => {
+                    sessionStorage.setItem('sidebarScrollPos', sidebar.scrollTop);
+                });
+            }
         });
     </script>
 </body>

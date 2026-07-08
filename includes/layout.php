@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Layout Template
  * Base layout for all pages
@@ -74,9 +74,9 @@ if (isset($_GET['switch_router'])) {
             --gradient-success: linear-gradient(135deg, #00ff88 0%, #00d4aa 100%);
             --gradient-warning: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
             --text-primary: #ffffff;
-            --text-secondary: rgba(255, 255, 255, 0.75);
-            --text-muted: rgba(255, 255, 255, 0.4);
-            --border-color: rgba(255, 255, 255, 0.08);
+            --text-secondary: rgba(255, 255, 255, 0.85);
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --border-color: rgba(255, 255, 255, 0.12);
             --border-glow: rgba(0, 245, 255, 0.4);
             --shadow-neon: 0 0 15px rgba(0, 245, 255, 0.2);
             --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.2);
@@ -97,9 +97,9 @@ if (isset($_GET['switch_router'])) {
             --neon-cyan: #0066ff;
             --neon-purple: #7b2cbf;
             --text-primary: #111827;
-            --text-secondary: #4b5563;
-            --text-muted: #9ca3af;
-            --border-color: rgba(0, 0, 0, 0.08);
+            --text-secondary: #374151;
+            --text-muted: #6b7280;
+            --border-color: rgba(0, 0, 0, 0.12);
             --border-glow: rgba(0, 102, 255, 0.3);
             --shadow-neon: 0 4px 15px rgba(0, 102, 255, 0.15);
             --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.05);
@@ -973,6 +973,14 @@ if (isset($_GET['switch_router'])) {
 </head>
 
 <body>
+    <script>
+        // Prevent FOUC by applying theme synchronously
+        if (localStorage.getItem('theme') === 'light') {
+            document.body.classList.add('light-theme');
+        } else if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.remove('light-theme');
+        }
+    </script>
     <?php if (isAdminLoggedIn()): ?>
         <!-- Mobile Bottom Navigation -->
         <div class="bottom-nav d-md-none" style="display: none;">
@@ -1324,6 +1332,18 @@ if (isset($_GET['switch_router'])) {
                 navigator.serviceWorker.register('../sw.js');
             });
         }
+    
+        // Restore sidebar scroll position
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.querySelector('.sidebar-nav') || document.querySelector('.sidebar');
+            if (sidebar) {
+                const scrollPos = sessionStorage.getItem('sidebarScrollPos');
+                if (scrollPos) sidebar.scrollTop = parseInt(scrollPos, 10);
+                window.addEventListener('beforeunload', () => {
+                    sessionStorage.setItem('sidebarScrollPos', sidebar.scrollTop);
+                });
+            }
+        });
     </script>
 </body>
 

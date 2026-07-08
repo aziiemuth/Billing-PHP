@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Layout Template
  * Base layout for all pages
@@ -73,10 +73,10 @@ if (isset($_GET['switch_router'])) {
             --gradient-success: linear-gradient(135deg, #00ff88 0%, #00d4aa 100%);
             --gradient-warning: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
             --text-primary: #ffffff;
-            --text-secondary: rgba(255, 255, 255, 0.6);
-            --text-muted: rgba(255, 255, 255, 0.4);
-            --border-color: rgba(255, 255, 255, 0.08);
-            --border-glow: rgba(0, 245, 255, 0.3);
+            --text-secondary: rgba(255, 255, 255, 0.85);
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --border-color: rgba(255, 255, 255, 0.12);
+            --border-glow: rgba(0, 245, 255, 0.4);
             --shadow-neon: 0 0 20px rgba(0, 245, 255, 0.3);
             --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
             --sidebar-width: 260px;
@@ -92,11 +92,11 @@ if (isset($_GET['switch_router'])) {
             --bg-sidebar: #ffffff;
             --neon-cyan: #007bff;
             --neon-purple: #6f42c1;
-            --text-primary: #1a1a1b;
-            --text-secondary: #4a4a4b;
-            --text-muted: #6a6a6b;
-            --border-color: rgba(0, 0, 0, 0.1);
-            --border-glow: rgba(0, 123, 255, 0.2);
+            --text-primary: #111827;
+            --text-secondary: #374151;
+            --text-muted: #6b7280;
+            --border-color: rgba(0, 0, 0, 0.12);
+            --border-glow: rgba(0, 102, 255, 0.3);
             --shadow-neon: 0 4px 12px rgba(0, 123, 255, 0.1);
             --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.05);
             --bg-input: #ffffff;
@@ -824,6 +824,14 @@ if (isset($_GET['switch_router'])) {
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body>
+    <script>
+        // Prevent FOUC by applying theme synchronously
+        if (localStorage.getItem('theme') === 'light') {
+            document.body.classList.add('light-theme');
+        } else if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.remove('light-theme');
+        }
+    </script>
     <?php if (isSalesLoggedIn()): ?>
         <!-- Sidebar Overlay for mobile -->
         <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
@@ -1022,6 +1030,18 @@ if (isset($_GET['switch_router'])) {
                 navigator.serviceWorker.register('../sw.js');
             });
         }
+    
+        // Restore sidebar scroll position
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.querySelector('.sidebar-nav') || document.querySelector('.sidebar');
+            if (sidebar) {
+                const scrollPos = sessionStorage.getItem('sidebarScrollPos');
+                if (scrollPos) sidebar.scrollTop = parseInt(scrollPos, 10);
+                window.addEventListener('beforeunload', () => {
+                    sessionStorage.setItem('sidebarScrollPos', sidebar.scrollTop);
+                });
+            }
+        });
     </script>
 </body>
 

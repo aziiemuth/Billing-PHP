@@ -388,7 +388,7 @@ function initMap() {
     if (map) return;
     
     // Default Athiief Dev net
-    map = L.map('map').setView([-6.252471, 107.920660], 16);
+    map = L.map('map').setView([-8.219239, 114.369227], 16);
     
     var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap'
@@ -466,10 +466,10 @@ function openMapModal(serial, lat, lng, name) {
                 navigator.geolocation.getCurrentPosition(function(position) {
                     map.setView([position.coords.latitude, position.coords.longitude], 16);
                 }, function() {
-                    map.setView([-6.252471, 107.920660], 16);
+                    map.setView([-8.219239, 114.369227], 16);
                 });
             } else {
-                map.setView([-6.252471, 107.920660], 16);
+                map.setView([-8.219239, 114.369227], 16);
             }
             
             document.getElementById('mapLat').value = '';
