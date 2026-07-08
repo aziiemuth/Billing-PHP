@@ -1,0 +1,20 @@
+# Database & Configuration
+includes/config.php
+
+# Backups
+backups/*
+!backups/.gitkeep
+
+# Logs
+logs/*
+!logs/.gitkeep
+
+# Temp/Cache
+tmp/
+.temp/
+
+# OS/IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
