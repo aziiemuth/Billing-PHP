@@ -110,11 +110,11 @@ ob_start();
 ?>
 
 <?php if (!$mikrotikConnected): ?>
-<div class="alert alert-error">
-    <i class="fas fa-exclamation-triangle" style="font-size: 1.2rem; margin-right: 10px;"></i>
+<div class="alert alert-error" style="align-items: flex-start; padding: 18px 24px; margin-bottom: 30px;">
+    <i class="fas fa-exclamation-triangle" style="font-size: 1.2rem; margin-right: 12px; margin-top: 3px;"></i>
     <div>
-        <strong>Gagal terhubung ke MikroTik!</strong>
-        <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: var(--text-secondary);">
+        <strong style="font-size: 1.05rem;">Gagal terhubung ke MikroTik!</strong>
+        <p style="margin: 6px 0 0 0; font-size: 0.95rem; color: var(--text-secondary); line-height: 1.5;">
             Profile yang ditampilkan adalah profil default. 
             Silakan periksa pengaturan MikroTik di <a href="settings.php" style="color: var(--neon-cyan); font-weight: 600; text-decoration: none;">Settings</a> 
             untuk memastikan kredensial benar.
