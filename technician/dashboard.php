@@ -202,6 +202,14 @@ $todayCompleted = fetchOne("
                 <i class="fas fa-user-cog menu-icon" style="color: #5f27cd"></i>
                 <div class="menu-title">Profil Saya</div>
             </a>
+            <a href="olt-monitor.php" class="menu-card">
+                <i class="fas fa-chart-line menu-icon" style="color: #ff4757"></i>
+                <div class="menu-title">ONU Monitor</div>
+            </a>
+            <a href="olt-provision.php" class="menu-card">
+                <i class="fas fa-plus-circle menu-icon" style="color: #2ed573"></i>
+                <div class="menu-title">Register ONU</div>
+            </a>
         </div>
     </div>
 

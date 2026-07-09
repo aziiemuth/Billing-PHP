@@ -69,6 +69,25 @@ ob_start();
                     
                     <hr style="width: 100%; border-color: var(--border-color); margin: 10px 0;">
                     
+                    <h5 style="width: 100%; color: var(--text-secondary); margin: 10px 0; font-size: 0.9rem;">OLT Management</h5>
+                    
+                    <a href="olt-devices.php" class="menu-grid-item">
+                        <i class="fas fa-project-diagram" style="color: var(--neon-cyan);"></i>
+                        <span>OLT Devices</span>
+                    </a>
+                    
+                    <a href="olt-monitor.php" class="menu-grid-item">
+                        <i class="fas fa-chart-bar" style="color: var(--neon-green);"></i>
+                        <span>ONU Monitor</span>
+                    </a>
+                    
+                    <a href="olt-provision.php" class="menu-grid-item">
+                        <i class="fas fa-plus-circle" style="color: var(--neon-orange);"></i>
+                        <span>Register ONU</span>
+                    </a>
+
+                    <hr style="width: 100%; border-color: var(--border-color); margin: 10px 0;">
+                    
                     <h5 style="width: 100%; color: var(--text-secondary); margin: 10px 0; font-size: 0.9rem;">Teknis & Hotspot</h5>
                     
                     <a href="mikrotik.php" class="menu-grid-item">

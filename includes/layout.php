@@ -1136,11 +1136,30 @@ if (isset($_GET['switch_router'])) {
                     <span>GenieACS</span>
                 </a>
 
-                <a href="<?php echo APP_URL; ?>/admin/hioso.php"
-                    class="menu-item <?php echo basename($_SERVER['PHP_SELF']) === 'hioso.php' ? 'active' : ''; ?>">
+                <div class="menu-item <?php echo (strpos(basename($_SERVER['PHP_SELF']), 'olt-') !== false) ? 'active' : ''; ?>"
+                    onclick="toggleSubmenu(this)">
                     <i class="fas fa-project-diagram"></i>
-                    <span>Hioso OLT</span>
-                </a>
+                    <span>OLT Management</span>
+                    <i class="fas fa-chevron-down" style="margin-left: auto; font-size: 0.7rem;"></i>
+                </div>
+                <div class="submenu"
+                    style="<?php echo (strpos(basename($_SERVER['PHP_SELF']), 'olt-') !== false) ? 'display: block;' : 'display: none;'; ?> background: var(--bg-submenu);">
+                    <a href="<?php echo APP_URL; ?>/admin/olt-devices.php"
+                        class="menu-item <?php echo basename($_SERVER['PHP_SELF']) === 'olt-devices.php' ? 'active' : ''; ?>"
+                        style="padding-left: 45px; font-size: 0.9rem;">
+                        <i class="fas fa-server"></i> <span>OLT Devices</span>
+                    </a>
+                    <a href="<?php echo APP_URL; ?>/admin/olt-monitor.php"
+                        class="menu-item <?php echo basename($_SERVER['PHP_SELF']) === 'olt-monitor.php' ? 'active' : ''; ?>"
+                        style="padding-left: 45px; font-size: 0.9rem;">
+                        <i class="fas fa-chart-bar"></i> <span>ONU Monitoring</span>
+                    </a>
+                    <a href="<?php echo APP_URL; ?>/admin/olt-provision.php"
+                        class="menu-item <?php echo basename($_SERVER['PHP_SELF']) === 'olt-provision.php' ? 'active' : ''; ?>"
+                        style="padding-left: 45px; font-size: 0.9rem;">
+                        <i class="fas fa-plus-circle"></i> <span>ONU Provisioning</span>
+                    </a>
+                </div>
 
                 <a href="<?php echo APP_URL; ?>/admin/map.php"
                     class="menu-item <?php echo basename($_SERVER['PHP_SELF']) === 'map.php' ? 'active' : ''; ?>">

@@ -335,3 +335,10 @@ function requireTechnicianLogin() {
         redirect(APP_URL . '/technician/login.php');
     }
 }
+
+function requireAdminOrTechnicianLogin() {
+    if (!isAdminLoggedIn() && !isTechnicianLoggedIn()) {
+        setFlash('error', 'Silakan login terlebih dahulu');
+        redirect(APP_URL . '/admin/login.php');
+    }
+}
