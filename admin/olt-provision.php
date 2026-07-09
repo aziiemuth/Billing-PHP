@@ -173,8 +173,8 @@ ob_start();
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Serial Number *</label>
-                    <input type="text" id="serialNumber" class="form-control" placeholder="ZTEG12345678">
+                    <label class="form-label">SN / MAC Address *</label>
+                    <input type="text" id="serialNumber" class="form-control" required placeholder="Contoh: ZTEG12345678 / 0011.2233.4455">
                 </div>
 
                 <div class="form-group">

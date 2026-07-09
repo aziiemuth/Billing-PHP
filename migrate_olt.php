@@ -26,6 +26,7 @@ try {
             telnet_port INT DEFAULT 23,
             ssh_port INT DEFAULT 22,
             connection_type ENUM('telnet','ssh') DEFAULT 'telnet',
+            pon_type ENUM('gpon','epon','gepon') DEFAULT 'gpon',
             total_pon INT DEFAULT 8,
             description TEXT,
             is_active TINYINT(1) DEFAULT 1,
@@ -34,6 +35,14 @@ try {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
     $results[] = "✅ Table 'olt_devices' created/verified";
+
+    // Alter table if it already exists but doesn't have pon_type
+    try {
+        $pdo->exec("ALTER TABLE olt_devices ADD COLUMN pon_type ENUM('gpon','epon','gepon') DEFAULT 'gpon' AFTER connection_type");
+        $results[] = "✅ Added 'pon_type' column to 'olt_devices'";
+    } catch (PDOException $e) {
+        // Ignore if column already exists
+    }
 
     // Create olt_onus table
     $pdo->exec("

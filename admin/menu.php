@@ -149,10 +149,6 @@ ob_start();
                         <span>Pengaturan</span>
                     </a>
                     
-                    <a href="update.php" class="menu-grid-item">
-                        <i class="fas fa-sync-alt"></i>
-                        <span>Update</span>
-                    </a>
                     
                     <a href="routers.php" class="menu-grid-item">
                         <i class="fas fa-network-wired"></i>

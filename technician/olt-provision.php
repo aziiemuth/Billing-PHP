@@ -46,6 +46,8 @@ body { background: var(--bg-dark); color: var(--text-primary); padding-bottom: 8
 .btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .btn-info { background: #00f5ff; color: #000; font-weight: bold; }
 .btn-success { background: #00ff88; color: #000; font-weight: bold; }
+.btn-secondary { background: rgba(255,255,255,0.1); color: var(--text-primary); border: 1px solid var(--border-color); }
+.btn-secondary:hover { background: rgba(255,255,255,0.2); }
 
     .provision-grid {
         display: grid;
@@ -144,7 +146,7 @@ body { background: var(--bg-dark); color: var(--text-primary); padding-bottom: 8
 </head>
 <body>
 <div class="header">
-    <a href="../dashboard.php" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+    <a href="dashboard.php" class="back-btn"><i class="fas fa-arrow-left"></i></a>
     <h2 style="font-size:1.2rem;">ONU Provisioning</h2>
 </div>
 <div class="container">
@@ -210,8 +212,8 @@ body { background: var(--bg-dark); color: var(--text-primary); padding-bottom: 8
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Serial Number *</label>
-                    <input type="text" id="serialNumber" class="form-control" placeholder="ZTEG12345678">
+                    <label class="form-label">SN / MAC Address *</label>
+                    <input type="text" id="serialNumber" class="form-control" required placeholder="Contoh: ZTEG12345678 / 0011.2233.4455">
                 </div>
 
                 <div class="form-group">
@@ -507,11 +509,11 @@ function setStep(num) {
 
 </div>
 
-<?php require_once '../includes/bottom_nav.php'; ?>
+
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
-            navigator.serviceWorker.register('../../sw.js');
+            navigator.serviceWorker.register('../sw.js');
         });
     }
 </script>

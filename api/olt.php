@@ -231,7 +231,7 @@ try {
                     $olt['brand']
                 );
 
-                $commands = getCliCommands($olt['brand'], 'unconfigured', ['pon' => $pon]);
+                $commands = getCliCommands($olt['brand'], 'unconfigured', ['pon' => $pon, 'pon_type' => $olt['pon_type'] ?? 'gpon']);
                 $results = $telnet->executeCommands($commands);
                 $telnet->disconnect();
 
@@ -282,6 +282,7 @@ try {
                 'name' => $_POST['name'] ?? 'ONU',
                 'onu_type' => $_POST['onu_type'] ?? 'default',
                 'vlan' => (int)($_POST['vlan'] ?? 100),
+                'pon_type' => $olt['pon_type'] ?? 'gpon',
             ];
 
             if (empty($params['pon']) || empty($params['sn'])) {

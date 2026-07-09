@@ -189,9 +189,12 @@ ob_start();
 </div>
 
 <!-- Add Modal -->
-<div id="addModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; overflow-y: auto;">
-    <div class="modal-content" style="background: var(--bg-card); margin: 5% auto; padding: 20px; width: 90%; max-width: 500px; border-radius: 10px; border: 1px solid var(--border-color); max-height: 90vh; overflow-y: auto;">
-        <h3>Tambah Sales Baru</h3>
+<div id="addModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="margin: 0; font-size: 1.2rem;">Tambah Sales Baru</h3>
+            <button type="button" class="btn btn-secondary" onclick="this.closest('.modal').style.display='none'" style="padding: 5px 10px; border-radius: 5px; background: transparent; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;"><i class="fas fa-times"></i></button>
+        </div>
         <form method="POST">
             <input type="hidden" name="action" value="add">
             <div class="form-group">
@@ -254,9 +257,12 @@ ob_start();
 </div>
 
 <!-- Edit Modal -->
-<div id="editModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; overflow-y: auto;">
-    <div class="modal-content" style="background: var(--bg-card); margin: 5% auto; padding: 20px; width: 90%; max-width: 500px; border-radius: 10px; border: 1px solid var(--border-color); max-height: 90vh; overflow-y: auto;">
-        <h3>Edit Sales</h3>
+<div id="editModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="margin: 0; font-size: 1.2rem;">Edit Sales</h3>
+            <button type="button" class="btn btn-secondary" onclick="this.closest('.modal').style.display='none'" style="padding: 5px 10px; border-radius: 5px; background: transparent; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;"><i class="fas fa-times"></i></button>
+        </div>
         <form method="POST">
             <input type="hidden" name="action" value="edit">
             <input type="hidden" name="id" id="edit_id">
@@ -323,9 +329,12 @@ ob_start();
 </div>
 
 <!-- Topup Modal -->
-<div id="topupModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
-    <div class="modal-content" style="background: var(--bg-card); margin: 10% auto; padding: 20px; width: 90%; max-width: 400px; border-radius: 10px; border: 1px solid var(--border-color);">
-        <h3>Topup Saldo</h3>
+<div id="topupModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="margin: 0; font-size: 1.2rem;">Topup Saldo</h3>
+            <button type="button" class="btn btn-secondary" onclick="this.closest('.modal').style.display='none'" style="padding: 5px 10px; border-radius: 5px; background: transparent; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;"><i class="fas fa-times"></i></button>
+        </div>
         <p>Sales: <strong id="topup_name"></strong></p>
         <form method="POST">
             <input type="hidden" name="action" value="topup">
@@ -350,7 +359,7 @@ ob_start();
 
 <script>
 function showAddModal() {
-    document.getElementById('addModal').style.display = 'block';
+    document.getElementById('addModal').style.display = 'flex';
 }
 
 function showEditModal(data) {
@@ -365,13 +374,13 @@ function showEditModal(data) {
     document.getElementById('edit_voucher_type').value = data.voucher_type || 'upp';
     document.getElementById('edit_bill_discount').value = data.bill_discount || 0;
     
-    document.getElementById('editModal').style.display = 'block';
+    document.getElementById('editModal').style.display = 'flex';
 }
 
 function showTopupModal(data) {
     document.getElementById('topup_id').value = data.id;
     document.getElementById('topup_name').textContent = data.name;
-    document.getElementById('topupModal').style.display = 'block';
+    document.getElementById('topupModal').style.display = 'flex';
 }
 
 function closeModal(id) {

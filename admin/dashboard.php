@@ -758,14 +758,15 @@ ob_start();
     }
 
     .isp-stat-value {
-        font-size: 2rem;
+        font-size: clamp(1.4rem, 2.5vw, 2rem);
         font-weight: 800;
-        line-height: 1.1;
-        word-break: break-word;
+        line-height: 1.2;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
     }
 
     .isp-stat-value-currency {
-        font-size: 1.35rem;
+        font-size: clamp(1.1rem, 2vw, 1.35rem);
     }
 
     .isp-stat-label {

@@ -32,6 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'telnet_port' => (int)($_POST['telnet_port'] ?: 23),
             'ssh_port' => (int)($_POST['ssh_port'] ?: 22),
             'connection_type' => $_POST['connection_type'] ?? 'telnet',
+            'pon_type' => $_POST['pon_type'] ?? 'gpon',
             'total_pon' => (int)($_POST['total_pon'] ?: 8),
             'description' => trim($_POST['description'] ?? ''),
             'is_active' => isset($_POST['is_active']) ? 1 : 0,
@@ -228,13 +229,12 @@ ob_start();
 </div>
 
 <!-- Add/Edit Modal -->
-<div id="oltModal" class="modal" style="display:none; position:fixed; z-index:2001; left:0; top:0; width:100%; height:100%; background: rgba(0,0,0,0.8); overflow-y: auto; padding: 20px 0;">
-    <div class="card" style="width: 600px; max-width: 95%; margin: 20px auto; position: relative;">
-        <div class="card-header">
-            <h3 class="card-title" id="modalTitle"><i class="fas fa-server"></i> Tambah OLT Device</h3>
-            <button onclick="closeModal()" style="background:none; border:none; color: var(--text-muted); cursor:pointer; font-size:1.5rem;">&times;</button>
+<div id="oltModal" class="modal" style="display:none;">
+    <div class="modal-content" style="max-width: 600px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="margin: 0; font-size: 1.2rem;" id="modalTitle"><i class="fas fa-plus"></i> Tambah OLT Device</h3>
+            <button type="button" onclick="closeModal()" class="btn btn-secondary" style="padding: 5px 10px; border-radius: 5px; background: transparent; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;"><i class="fas fa-times"></i></button>
         </div>
-        <div class="card-body">
             <form method="POST" id="oltForm">
                 <input type="hidden" name="action" id="formAction" value="add">
                 <input type="hidden" name="id" id="deviceId">
@@ -293,12 +293,20 @@ ob_start();
                             <input type="password" name="telnet_password" id="dTelnetPass" class="form-control">
                         </div>
                     </div>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 15px;">
                         <div class="form-group">
-                            <label class="form-label">Connection Type</label>
+                            <label class="form-label">Connection</label>
                             <select name="connection_type" id="dConnType" class="form-control">
                                 <option value="telnet">Telnet</option>
                                 <option value="ssh">SSH</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">PON Type</label>
+                            <select name="pon_type" id="dPonType" class="form-control">
+                                <option value="gpon">GPON</option>
+                                <option value="epon">EPON</option>
+                                <option value="gepon">GEPON</option>
                             </select>
                         </div>
                         <div class="form-group">
@@ -328,7 +336,6 @@ ob_start();
                     <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
                 </div>
             </form>
-        </div>
     </div>
 </div>
 
@@ -343,7 +350,7 @@ function showAddModal() {
     document.getElementById('dTelnetPort').value = '23';
     document.getElementById('dSshPort').value = '22';
     document.getElementById('dTotalPon').value = '8';
-    document.getElementById('oltModal').style.display = 'block';
+    document.getElementById('oltModal').style.display = 'flex';
 }
 
 function editDevice(data) {
@@ -360,10 +367,11 @@ function editDevice(data) {
     document.getElementById('dTelnetPort').value = data.telnet_port;
     document.getElementById('dSshPort').value = data.ssh_port;
     document.getElementById('dConnType').value = data.connection_type;
+    document.getElementById('dPonType').value = data.pon_type || 'gpon';
     document.getElementById('dTotalPon').value = data.total_pon;
     document.getElementById('dDesc').value = data.description || '';
     document.getElementById('dActive').checked = data.is_active == 1;
-    document.getElementById('oltModal').style.display = 'block';
+    document.getElementById('oltModal').style.display = 'flex';
 }
 
 function closeModal() {

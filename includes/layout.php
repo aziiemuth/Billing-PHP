@@ -425,10 +425,18 @@ if (isset($_GET['switch_router'])) {
             color: #ffeb3b;
         }
 
+        .stat-info {
+            min-width: 0;
+            flex: 1;
+        }
+
         .stat-info h3 {
-            font-size: 1.8rem;
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem);
             font-weight: 700;
             margin-bottom: 5px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            line-height: 1.2;
         }
 
         .stat-info p {
@@ -1197,11 +1205,6 @@ if (isset($_GET['switch_router'])) {
                     <span>Settings</span>
                 </a>
 
-                <a href="<?php echo APP_URL; ?>/admin/update.php"
-                    class="menu-item <?php echo basename($_SERVER['PHP_SELF']) === 'update.php' ? 'active' : ''; ?>">
-                    <i class="fas fa-sync-alt"></i>
-                    <span>Update</span>
-                </a>
 
                 <a href="<?php echo APP_URL; ?>/admin/routers.php"
                     class="menu-item <?php echo basename($_SERVER['PHP_SELF']) === 'routers.php' ? 'active' : ''; ?>">

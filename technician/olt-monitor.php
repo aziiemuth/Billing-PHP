@@ -178,7 +178,7 @@ body { background: var(--bg-dark); color: var(--text-primary); padding-bottom: 8
 </head>
 <body>
 <div class="header">
-    <a href="../dashboard.php" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+    <a href="dashboard.php" class="back-btn"><i class="fas fa-arrow-left"></i></a>
     <h2 style="font-size:1.2rem;">ONU Monitoring</h2>
 </div>
 <div class="container">
@@ -474,11 +474,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
 </div>
 
-<?php require_once '../includes/bottom_nav.php'; ?>
+
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
-            navigator.serviceWorker.register('../../sw.js');
+            navigator.serviceWorker.register('../sw.js');
         });
     }
 </script>
