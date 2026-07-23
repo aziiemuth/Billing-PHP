@@ -96,6 +96,13 @@ if (isset($_GET['switch_router'])) {
             --bg-sidebar: rgba(255, 255, 255, 0.95);
             --neon-cyan: #0066ff;
             --neon-purple: #7b2cbf;
+            --neon-pink: #d81b60;
+            --neon-green: #059669;
+            --neon-orange: #d97706;
+            --neon-red: #dc2626;
+            --gradient-primary: linear-gradient(135deg, #0066ff 0%, #7b2cbf 100%);
+            --gradient-success: linear-gradient(135deg, #059669 0%, #047857 100%);
+            --gradient-warning: linear-gradient(135deg, #d97706 0%, #b45309 100%);
             --text-primary: #111827;
             --text-secondary: #374151;
             --text-muted: #6b7280;

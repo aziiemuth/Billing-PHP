@@ -33,6 +33,7 @@ if ($selectedOlt) {
 <style>
 
 :root {
+            --btn-text: #000000;
     --primary: #00f5ff;
     --bg-dark: #0a0a12;
     --bg-card: rgba(22, 22, 40, 0.85);
@@ -70,9 +71,9 @@ body { background: var(--bg-dark); color: var(--text-primary); padding-bottom: 8
 select.form-control { appearance: auto; }
 
 /* Buttons */
-.btn { padding: 10px 18px; border-radius: 8px; border: none; cursor: pointer; color: #000; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; }
+.btn { padding: 10px 18px; border-radius: 8px; border: none; cursor: pointer; color: var(--btn-text); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-primary { background: var(--neon-cyan); color: #000; }
+.btn-primary { background: var(--neon-cyan); color: var(--btn-text); }
 .btn-primary:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
 
 /* Badges */

@@ -61,6 +61,7 @@ if ($type === 'ticket') {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
+            --btn-text: #000000;
             --primary: #00f5ff;
             --bg-dark: #0a0a12;
             --bg-card: #161628;

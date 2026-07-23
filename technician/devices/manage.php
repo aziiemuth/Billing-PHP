@@ -140,6 +140,7 @@ if ($device) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
+            --btn-text: #000000;
             --primary: #00f5ff;
             --bg-dark: #0a0a12;
             --bg-card: #161628;
@@ -243,7 +244,7 @@ if ($device) {
             margin-bottom: 10px;
         }
         
-        .btn-primary { background: var(--primary); color: #000; }
+        .btn-primary { background: var(--primary); color: var(--btn-text); }
         .btn-danger { background: rgba(255, 71, 87, 0.1); color: var(--danger); border: 1px solid rgba(255, 71, 87, 0.3); }
         .btn-secondary { background: rgba(255,255,255,0.1); color: var(--text-primary); }
         
@@ -297,7 +298,7 @@ if ($device) {
                     <?php if ($isOnline): ?>
                         <span class="status-badge badge-success"><i class="fas fa-wifi"></i> Online</span>
                     <?php else: ?>
-                        <span class="status-badge badge-danger"><i class="fas fa-wifi-slash"></i> Offline</span>
+                        <span class="status-badge badge-danger"><i class="fas fa-unlink"></i> Offline</span>
                     <?php endif; ?>
                     
                     <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 8px;">

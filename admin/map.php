@@ -114,6 +114,15 @@ ob_start();
             font-size: 0.8rem;
         }
     }
+    
+    @keyframes dashFlow {
+        to {
+            stroke-dashoffset: -100;
+        }
+    }
+    .flow-line-odp, .flow-line-onu {
+        animation: dashFlow 5s linear infinite;
+    }
 </style>
 
 <div class="card">
@@ -572,6 +581,7 @@ function loadMarkers() {
                         color: '#00f5ff',
                         weight: 3,
                         opacity: 0.7,
+                        dashArray: '10, 10',
                         className: 'flow-line-odp'
                     });
                     lines.push(line);
@@ -605,6 +615,7 @@ function loadMarkers() {
                         color,
                         weight: 2,
                         opacity: 0.9,
+                        dashArray: '5, 10',
                         className: 'flow-line-onu'
                     });
                     lines.push(line);
@@ -909,10 +920,12 @@ function initMiniMap() {
                     alert('Browser Anda tidak mendukung Geolocation.');
                 }
             };
+            btn.style.marginBottom = '25px';
+            btn.style.marginRight = '10px';
             return btn;
         }
     });
-    new L.Control.GpsButton({ position: 'topright' }).addTo(miniMap);
+    new L.Control.GpsButton({ position: 'bottomright' }).addTo(miniMap);
 }
 
 function renderOdpLists() {

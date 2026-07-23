@@ -27,6 +27,7 @@ $customers = fetchAll("SELECT id, name, pppoe_username, phone FROM customers ORD
 <style>
 
 :root {
+            --btn-text: #000000;
     --primary: #00f5ff;
     --bg-dark: #0a0a12;
     --bg-card: rgba(22, 22, 40, 0.85);
@@ -59,16 +60,16 @@ body { background: var(--bg-dark); color: var(--text-primary); padding-bottom: 8
 /* Form */
 .form-group { margin-bottom: 15px; }
 .form-label { display: block; margin-bottom: 5px; color: var(--text-secondary); font-size: 0.85rem; }
-.form-control { width: 100%; padding: 10px 12px; background: var(--bg-input); border: 1px solid var(--border-color); color: white; border-radius: 8px; font-size: 0.9rem; transition: border-color 0.2s; }
+.form-control { width: 100%; padding: 10px 12px; background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 8px; font-size: 0.9rem; transition: border-color 0.2s; }
 .form-control:focus { outline: none; border-color: var(--neon-cyan); }
 select.form-control { appearance: auto; }
 
 /* Buttons */
-.btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; }
+.btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; color: var(--text-primary); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-info { background: var(--neon-cyan); color: #000; font-weight: bold; }
+.btn-info { background: var(--neon-cyan); color: var(--btn-text); font-weight: bold; }
 .btn-info:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
-.btn-success { background: var(--neon-green); color: #000; font-weight: bold; }
+.btn-success { background: var(--neon-green); color: var(--btn-text); font-weight: bold; }
 .btn-success:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
 .btn-secondary { background: rgba(255,255,255,0.1); color: var(--text-primary); border: 1px solid var(--border-color); }
 .btn-secondary:hover { background: rgba(255,255,255,0.2); }

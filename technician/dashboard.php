@@ -33,6 +33,7 @@ $todayCompleted = fetchOne("
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
+            --btn-text: #000000;
             --primary: #00f5ff;
             --primary-dark: #00dbe3;
             --bg-dark: #0a0a12;

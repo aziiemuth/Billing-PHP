@@ -73,6 +73,12 @@ $is_profile = ($current_file == 'profile.php');
         --text-primary: #0b1220;
         --text-secondary: rgba(11, 18, 32, 0.7);
         --primary: #0b5fff;
+        --primary-dark: #0045d8;
+        --success: #059669;
+        --warning: #d97706;
+        --danger: #dc2626;
+        --border-color: rgba(11, 18, 32, 0.12);
+        --btn-text: #ffffff;
     }
 
     body.light-theme .bottom-nav {
@@ -82,10 +88,10 @@ $is_profile = ($current_file == 'profile.php');
 
     .theme-toggle-fab {
         position: fixed;
-        right: 14px;
-        bottom: 84px;
-        width: 44px;
-        height: 44px;
+        right: 65px;
+        top: 15px;
+        width: 40px;
+        height: 40px;
         border-radius: 999px;
         border: 1px solid rgba(255,255,255,0.10);
         background: var(--bg-card);

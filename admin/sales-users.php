@@ -141,11 +141,11 @@ ob_start();
             <table class="table table-hover" id="salesTable" style="width: 100%;">
                 <thead>
                     <tr>
-                        <th style="width: 25%;">Nama</th>
-                        <th style="width: 20%;">Username</th>
-                        <th style="width: 15%;">Saldo</th>
-                        <th style="width: 15%;">Status</th>
-                        <th style="width: 25%;">Aksi</th>
+                        <th style="width: 25%; text-align: left; padding: 15px;">Nama</th>
+                        <th style="width: 20%; text-align: left; padding: 15px;">Username</th>
+                        <th style="width: 15%; text-align: left; padding: 15px;">Saldo</th>
+                        <th style="width: 15%; text-align: center; padding: 15px;">Status</th>
+                        <th style="width: 25%; text-align: center; padding: 15px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -157,7 +157,7 @@ ob_start();
                         </td>
                         <td style="padding: 15px; vertical-align: middle;"><?php echo htmlspecialchars($s['username']); ?></td>
                         <td class="text-success font-weight-bold" style="padding: 15px; vertical-align: middle; font-size: 1.1em;"><?php echo formatCurrency($s['deposit_balance']); ?></td>
-                        <td style="padding: 15px; vertical-align: middle;">
+                        <td style="padding: 15px; vertical-align: middle; text-align: center;">
                             <?php if ($s['status'] === 'active'): ?>
                                 <span class="badge badge-success" style="padding: 8px 12px; font-size: 0.9em;">Active</span>
                             <?php else: ?>
@@ -165,7 +165,7 @@ ob_start();
                             <?php endif; ?>
                         </td>
                         <td style="padding: 15px; vertical-align: middle;">
-                            <div style="display: flex; gap: 5px;">
+                            <div style="display: flex; gap: 5px; justify-content: center;">
                                 <button class="btn btn-sm btn-info" onclick='showEditModal(<?php echo json_encode($s); ?>)' title="Edit">
                                     <i class="fas fa-edit"></i>
                                 </button>

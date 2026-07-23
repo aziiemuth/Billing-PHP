@@ -133,7 +133,7 @@ ob_start();
     
     <div class="stat-card">
         <div class="stat-icon orange">
-            <i class="fas fa-wifi-slash"></i>
+            <i class="fas fa-unlink"></i>
         </div>
         <div class="stat-info">
             <h3><?php echo $offlineCount; ?></h3>

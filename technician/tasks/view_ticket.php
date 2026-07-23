@@ -132,6 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
+            --btn-text: #000000;
             --primary: #00f5ff;
             --bg-dark: #0a0a12;
             --bg-card: #161628;
@@ -230,7 +231,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             background: var(--primary);
             border: none;
             border-radius: 10px;
-            color: #000;
+            color: var(--btn-text);
             font-weight: bold;
             font-size: 1rem;
             cursor: pointer;

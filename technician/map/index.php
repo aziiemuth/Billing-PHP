@@ -54,6 +54,7 @@ foreach ($myTasks as $task) {
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         :root {
+            --btn-text: #000000;
             --primary: #00f5ff;
             --bg-dark: #0a0a12;
             --bg-card: #161628;
@@ -97,7 +98,10 @@ foreach ($myTasks as $task) {
         }
         
         .legend {
-            background: rgba(0,0,0,0.8);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
             padding: 10px;
             border-radius: 8px;
             position: absolute;
@@ -123,21 +127,30 @@ foreach ($myTasks as $task) {
         
         .gps-btn {
             position: absolute;
-            bottom: 160px;
+            bottom: 220px;
             right: 10px;
             z-index: 1000;
-            background: white;
-            color: black;
-            border: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
             width: 40px;
             height: 40px;
             border-radius: 8px;
             font-size: 1.2rem;
             cursor: pointer;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
             display: flex;
             align-items: center;
             justify-content: center;
+        }
+        
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -100;
+            }
+        }
+        .animated-line {
+            animation: dash 5s linear infinite;
         }
         
         /* Modal Styles */
@@ -193,13 +206,13 @@ foreach ($myTasks as $task) {
             cursor: pointer;
             margin-top: 5px;
         }
-        .btn-primary { background: var(--primary); color: #000; }
-        .btn-danger { background: var(--danger); color: white; }
+        .btn-primary { background: var(--primary); color: var(--btn-text); }
+        .btn-danger { background: var(--danger); color: var(--btn-text); }
         
         .popup-btn {
             display: inline-block;
             background: var(--primary);
-            color: black;
+            color: var(--btn-text);
             padding: 5px 10px;
             border-radius: 4px;
             text-decoration: none;
@@ -265,7 +278,7 @@ foreach ($myTasks as $task) {
             <hr style="border-color: rgba(255,255,255,0.1); margin: 15px 0;">
             
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                <a id="navLink" href="#" target="_blank" class="btn" style="flex: 1; background: #444; color: white; text-decoration: none; display: flex; align-items: center; justify-content: center;">
+                <a id="navLink" href="#" target="_blank" class="btn" style="flex: 1; background: #444; color: var(--btn-text); text-decoration: none; display: flex; align-items: center; justify-content: center;">
                     <i class="fas fa-directions" style="margin-right: 5px;"></i> Navigasi
                 </a>
                 <button class="btn btn-primary" style="flex: 1;" onclick="goToManage()">
@@ -299,7 +312,7 @@ foreach ($myTasks as $task) {
                 <label class="form-label">Password WiFi</label>
                 <div style="display: flex; gap: 5px;">
                     <input type="text" id="modalPassword" class="form-control" placeholder="Loading...">
-                    <button type="button" class="btn" style="width: auto; background: #444; color: white;" onclick="generatePass()"><i class="fas fa-random"></i></button>
+                    <button type="button" class="btn" style="width: auto; background: #444; color: var(--btn-text);" onclick="generatePass()"><i class="fas fa-random"></i></button>
                 </div>
             </div>
             
@@ -368,21 +381,21 @@ foreach ($myTasks as $task) {
         // Icons
         var odpIcon = L.divIcon({
             className: 'custom-div-icon',
-            html: "<div style='background-color:blue; width: 24px; height: 24px; border-radius: 50%; border: 2px solid white; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.5);'><i class='fas fa-network-wired' style='font-size: 12px;'></i></div>",
+            html: "<div style='background-color:blue; width: 24px; height: 24px; border-radius: 50%; border: 2px solid white; display: flex; align-items: center; justify-content: center; color: var(--btn-text); box-shadow: 0 2px 5px rgba(0,0,0,0.5);'><i class='fas fa-network-wired' style='font-size: 12px;'></i></div>",
             iconSize: [24, 24],
             iconAnchor: [12, 12]
         });
 
         var customerIcon = L.divIcon({
             className: 'custom-div-icon',
-            html: "<div style='background-color:green; width: 20px; height: 20px; border-radius: 50%; border: 2px solid white; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.5);'><i class='fas fa-home' style='font-size: 10px;'></i></div>",
+            html: "<div style='background-color:green; width: 20px; height: 20px; border-radius: 50%; border: 2px solid white; display: flex; align-items: center; justify-content: center; color: var(--btn-text); box-shadow: 0 2px 5px rgba(0,0,0,0.5);'><i class='fas fa-home' style='font-size: 10px;'></i></div>",
             iconSize: [20, 20],
             iconAnchor: [10, 10]
         });
 
         var taskIcon = L.divIcon({
             className: 'custom-div-icon',
-            html: "<div style='background-color:orange; width: 24px; height: 24px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 5px orange; display: flex; align-items: center; justify-content: center; color: white;'><i class='fas fa-exclamation-triangle' style='font-size: 12px;'></i></div>",
+            html: "<div style='background-color:orange; width: 24px; height: 24px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 5px orange; display: flex; align-items: center; justify-content: center; color: var(--btn-text);'><i class='fas fa-exclamation-triangle' style='font-size: 12px;'></i></div>",
             iconSize: [24, 24],
             iconAnchor: [12, 12]
         });
@@ -418,9 +431,10 @@ foreach ($myTasks as $task) {
                     if (from && to && from.lat && from.lng && to.lat && to.lng) {
                         L.polyline([[from.lat, from.lng], [to.lat, to.lng]], {
                             color: '#00f5ff',
-                            weight: 2,
+                            weight: 3,
                             opacity: 0.6,
-                            dashArray: '5, 10'
+                            dashArray: '10, 10',
+                            className: 'animated-line'
                         }).addTo(map);
                     }
                 });
@@ -435,7 +449,7 @@ foreach ($myTasks as $task) {
                         
                         var markerIcon = L.divIcon({
                             className: 'custom-marker',
-                            html: '<div style="background: ' + color + '; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.5); color: white;"><i class="fas fa-satellite-dish" style="font-size: 11px;"></i></div>',
+                            html: '<div style="background: ' + color + '; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.5); color: var(--btn-text);"><i class="fas fa-satellite-dish" style="font-size: 11px;"></i></div>',
                             iconSize: [24, 24],
                             iconAnchor: [12, 12]
                         });
@@ -469,9 +483,10 @@ foreach ($myTasks as $task) {
                              if (odp && odp.lat && odp.lng) {
                                 L.polyline([[odp.lat, odp.lng], [o.lat, o.lng]], {
                                     color: color,
-                                    weight: 1,
-                                    opacity: 0.5,
-                                    dashArray: '5, 5'
+                                    weight: 2,
+                                    opacity: 0.6,
+                                    dashArray: '5, 10',
+                                    className: 'animated-line'
                                 }).addTo(map);
                              }
                         }
