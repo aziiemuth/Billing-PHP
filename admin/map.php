@@ -155,9 +155,6 @@ ob_start();
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
         <form id="addOdpForm">
             <h4 style="margin-bottom: 10px; color: var(--neon-cyan);"><i class="fas fa-map-pin"></i> Tambah ODP</h4>
-            <div style="margin-bottom: 10px; color: var(--text-secondary); font-size: 0.9rem;">
-                Klik peta untuk memilih titik ODP, lalu simpan.
-            </div>
             <div class="form-group">
                 <label class="form-label">Nama ODP</label>
                 <input type="text" id="odpName" class="form-control" required>
@@ -167,17 +164,20 @@ ob_start();
                 <input type="text" id="odpCode" class="form-control">
             </div>
             <div class="form-group">
-                <label class="form-label">Latitude</label>
-                <input type="number" id="odpLat" class="form-control" step="0.00000001">
+                <label class="form-label">Pilih Lokasi ODP</label>
+                <div id="odpMiniMap" style="height: 250px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 10px; z-index: 1;"></div>
             </div>
-            <div class="form-group">
-                <label class="form-label">Longitude</label>
-                <input type="number" id="odpLng" class="form-control" step="0.00000001">
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <div style="flex: 1;">
+                    <label class="form-label">Latitude</label>
+                    <input type="number" id="odpLat" class="form-control" step="0.00000001" readonly>
+                </div>
+                <div style="flex: 1;">
+                    <label class="form-label">Longitude</label>
+                    <input type="number" id="odpLng" class="form-control" step="0.00000001" readonly>
+                </div>
             </div>
-            <div style="display: flex; gap: 10px;">
-                <button type="button" class="btn btn-secondary" onclick="useMapCenter()">Gunakan Titik Peta</button>
-                <button type="submit" class="btn btn-primary">Simpan ODP</button>
-            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fas fa-save"></i> Simpan ODP</button>
         </form>
         
         <form id="addOdpLinkForm">
@@ -513,10 +513,7 @@ function initMap() {
     // Handle manual toggle button if exists (for backward compatibility)
     // but Layer Control is preferred
     
-    map.on('click', function(e) {
-        // Only set point if in add mode or similar context if needed
-        // For now kept simple
-    });
+    // Main map click event disabled for ODP addition (using mini-map instead)
     
     loadMarkers();
 }
@@ -837,43 +834,85 @@ function resetMap() {
     map.setView([-8.219239, 114.369227], 16);
 }
 
-function useMapCenter() {
-    if (!map) return;
-    const center = map.getCenter();
-    setOdpPoint(center.lat, center.lng, true);
-}
+let miniMap = null;
+let miniMarker = null;
 
-function setOdpPoint(lat, lng, draggable = false) {
-    document.getElementById('odpLat').value = lat.toFixed(8);
-    document.getElementById('odpLng').value = lng.toFixed(8);
+function initMiniMap() {
+    const defaultCenter = [-8.219239, 114.369227];
     
-    if (tempOdpMarker) {
-        map.removeLayer(tempOdpMarker);
+    miniMap = L.map('odpMiniMap').setView(defaultCenter, 14);
+    
+    L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        maxZoom: 20,
+        subdomains:['mt0','mt1','mt2','mt3']
+    }).addTo(miniMap);
+    
+    miniMarker = L.marker(defaultCenter, {
+        draggable: true,
+        icon: L.divIcon({
+            className: 'custom-marker',
+            html: '<div style="background: #00f5ff; width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #0a0a12; font-size: 12px; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"><i class="fas fa-network-wired"></i></div>'
+        })
+    }).addTo(miniMap);
+    
+    function updateLatLngInputs(pos) {
+        document.getElementById('odpLat').value = pos.lat.toFixed(8);
+        document.getElementById('odpLng').value = pos.lng.toFixed(8);
     }
     
-    if (draggable) {
-        tempOdpMarker = L.marker([lat, lng], {
-            draggable: true,
-            icon: L.divIcon({
-                className: 'custom-marker',
-                html: '<div style="background: #00f5ff; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"></div>'
-            })
-        }).addTo(map);
-        
-        tempOdpMarker.on('drag', function(e) {
-            const pos = e.target.getLatLng();
-            document.getElementById('odpLat').value = pos.lat.toFixed(8);
-            document.getElementById('odpLng').value = pos.lng.toFixed(8);
-        });
-    } else {
-        tempOdpMarker = L.circleMarker([lat, lng], {
-            radius: 6,
-            color: '#00f5ff',
-            fillColor: '#00f5ff',
-            fillOpacity: 0.9,
-            weight: 2
-        }).addTo(map);
-    }
+    // Initial value
+    updateLatLngInputs(miniMarker.getLatLng());
+    
+    // On marker drag
+    miniMarker.on('drag', function(e) {
+        updateLatLngInputs(e.target.getLatLng());
+    });
+    
+    // On map click
+    miniMap.on('click', function(e) {
+        miniMarker.setLatLng(e.latlng);
+        updateLatLngInputs(e.latlng);
+    });
+    
+    // Custom GPS Button Control
+    L.Control.GpsButton = L.Control.extend({
+        onAdd: function(map) {
+            var btn = L.DomUtil.create('button', 'leaflet-bar leaflet-control');
+            btn.innerHTML = '<i class="fas fa-location-arrow"></i>';
+            btn.style.backgroundColor = 'white';
+            btn.style.width = '34px';
+            btn.style.height = '34px';
+            btn.style.border = 'none';
+            btn.style.cursor = 'pointer';
+            btn.style.borderRadius = '4px';
+            btn.style.color = '#333';
+            btn.style.fontSize = '16px';
+            btn.title = 'Lokasi GPS Saat Ini';
+            
+            btn.onclick = function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (navigator.geolocation) {
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                    navigator.geolocation.getCurrentPosition(function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        miniMap.setView([lat, lng], 18);
+                        miniMarker.setLatLng([lat, lng]);
+                        updateLatLngInputs({lat: lat, lng: lng});
+                        btn.innerHTML = '<i class="fas fa-location-arrow"></i>';
+                    }, function(error) {
+                        alert('Gagal mendapatkan lokasi GPS: ' + error.message);
+                        btn.innerHTML = '<i class="fas fa-location-arrow"></i>';
+                    }, { enableHighAccuracy: true });
+                } else {
+                    alert('Browser Anda tidak mendukung Geolocation.');
+                }
+            };
+            return btn;
+        }
+    });
+    new L.Control.GpsButton({ position: 'topright' }).addTo(miniMap);
 }
 
 function renderOdpLists() {
@@ -900,11 +939,11 @@ function renderOdpLists() {
         list.innerHTML = odpsCache.map(odp => {
             const label = odp.code ? odp.code + ' - ' + odp.name : odp.name;
             const coord = (odp.lat && odp.lng) ? (parseFloat(odp.lat).toFixed(6) + ', ' + parseFloat(odp.lng).toFixed(6)) : '-';
-            return '<div style="display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-color);">' +
-                '<div><strong>' + label + '</strong><br><small style="color: var(--text-muted);">' + coord + '</small></div>' +
-                '<div style="display: flex; gap: 5px;">' +
-                    '<button class="btn btn-secondary btn-sm" onclick="editOdp(' + odp.id + ')"><i class="fas fa-edit"></i></button>' +
-                    '<button class="btn btn-danger btn-sm" onclick="deleteOdp(' + odp.id + ')"><i class="fas fa-trash"></i></button>' +
+            return '<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 15px; margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(0,0,0,0.02);">' +
+                '<div><strong style="font-size: 0.95rem;">' + label + '</strong><br><small style="color: var(--text-muted); font-size: 0.8rem; font-family: monospace;">' + coord + '</small></div>' +
+                '<div style="display: flex; gap: 6px; align-items: center;">' +
+                    '<button class="btn btn-secondary btn-sm" onclick="editOdp(' + odp.id + ')" title="Edit"><i class="fas fa-edit"></i></button>' +
+                    '<button class="btn btn-danger btn-sm" onclick="deleteOdp(' + odp.id + ')" title="Hapus"><i class="fas fa-trash"></i></button>' +
                 '</div>' +
             '</div>';
         }).join('');
@@ -920,9 +959,9 @@ function renderOdpLists() {
             const to = odpIndex[link.to_odp_id];
             const fromLabel = from ? (from.code ? from.code : from.name) : link.from_odp_id;
             const toLabel = to ? (to.code ? to.code : to.name) : link.to_odp_id;
-            return '<div style="display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-color);">' +
-                '<div><strong>' + fromLabel + '</strong> → <strong>' + toLabel + '</strong></div>' +
-                '<button class="btn btn-danger btn-sm" onclick="deleteOdpLink(' + link.id + ')"><i class="fas fa-trash"></i></button>' +
+            return '<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 15px; margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(0,0,0,0.02);">' +
+                '<div style="font-size: 0.95rem;"><strong>' + fromLabel + '</strong> <i class="fas fa-arrow-right" style="color: var(--text-muted); margin: 0 5px; font-size: 0.8em;"></i> <strong>' + toLabel + '</strong></div>' +
+                '<button class="btn btn-danger btn-sm" onclick="deleteOdpLink(' + link.id + ')" title="Hapus"><i class="fas fa-trash"></i></button>' +
             '</div>';
         }).join('');
     }
@@ -1084,7 +1123,10 @@ document.addEventListener('keydown', function(e) {
 });
 
 // Initialize map when page loads
-setTimeout(initMap, 500);
+setTimeout(function() {
+    initMap();
+    initMiniMap();
+}, 500);
 </script>
 
 <?php

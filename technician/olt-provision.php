@@ -29,25 +29,56 @@ $customers = fetchAll("SELECT id, name, pppoe_username, phone FROM customers ORD
 :root {
     --primary: #00f5ff;
     --bg-dark: #0a0a12;
-    --bg-card: #161628;
+    --bg-card: rgba(22, 22, 40, 0.85);
+    --bg-input: rgba(0, 0, 0, 0.25);
     --text-primary: #ffffff;
     --text-secondary: #b0b0c0;
-    --border-color: rgba(255,255,255,0.1);
+    --text-muted: #6b6b80;
+    --border-color: rgba(255,255,255,0.08);
+    --border-radius-md: 12px;
+    --backdrop-blur: blur(12px);
+    --neon-green: #00ff88;
+    --neon-red: #ff4757;
+    --neon-orange: #ffcc00;
+    --neon-cyan: #00f5ff;
+    --neon-pink: #ff6b9d;
+    --gradient-primary: linear-gradient(135deg, #00f5ff, #7b61ff);
 }
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
 body { background: var(--bg-dark); color: var(--text-primary); padding-bottom: 80px; }
-.header { background: var(--bg-card); padding: 15px 20px; display: flex; align-items: center; gap: 15px; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border-color); }
+.header { background: var(--bg-card); padding: 15px 20px; display: flex; align-items: center; gap: 15px; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border-color); backdrop-filter: var(--backdrop-blur); }
 .back-btn { color: var(--text-primary); text-decoration: none; font-size: 1.2rem; }
-.container { padding: 15px; }
-.card { background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 20px; padding: 15px; }
+.container { padding: 15px; max-width: 1200px; margin: 0 auto; }
+
+/* Card */
+.card { background: var(--bg-card); border-radius: var(--border-radius-md); border: 1px solid var(--border-color); margin-bottom: 20px; padding: 0; backdrop-filter: var(--backdrop-blur); overflow: hidden; }
+.card-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 18px; border-bottom: 1px solid var(--border-color); }
+.card-title { font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.card-body { padding: 18px; }
+
+/* Form */
 .form-group { margin-bottom: 15px; }
-.form-label { display: block; margin-bottom: 5px; color: var(--text-secondary); }
-.form-control { width: 100%; padding: 10px; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); color: white; border-radius: 8px; }
-.btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.btn-info { background: #00f5ff; color: #000; font-weight: bold; }
-.btn-success { background: #00ff88; color: #000; font-weight: bold; }
+.form-label { display: block; margin-bottom: 5px; color: var(--text-secondary); font-size: 0.85rem; }
+.form-control { width: 100%; padding: 10px 12px; background: var(--bg-input); border: 1px solid var(--border-color); color: white; border-radius: 8px; font-size: 0.9rem; transition: border-color 0.2s; }
+.form-control:focus { outline: none; border-color: var(--neon-cyan); }
+select.form-control { appearance: auto; }
+
+/* Buttons */
+.btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-info { background: var(--neon-cyan); color: #000; font-weight: bold; }
+.btn-info:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+.btn-success { background: var(--neon-green); color: #000; font-weight: bold; }
+.btn-success:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
 .btn-secondary { background: rgba(255,255,255,0.1); color: var(--text-primary); border: 1px solid var(--border-color); }
 .btn-secondary:hover { background: rgba(255,255,255,0.2); }
+.btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+/* Badges */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+.badge-success { background: rgba(0,255,136,0.15); color: var(--neon-green); }
+.badge-danger { background: rgba(255,71,87,0.15); color: var(--neon-red); }
+.badge-info { background: rgba(0,245,255,0.15); color: var(--neon-cyan); }
 
     .provision-grid {
         display: grid;

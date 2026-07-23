@@ -561,6 +561,49 @@ function createDatabaseTables()
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+    CREATE TABLE IF NOT EXISTS olt_devices (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(100) NOT NULL,
+        brand VARCHAR(50) NOT NULL,
+        host VARCHAR(100) NOT NULL,
+        snmp_community VARCHAR(100) DEFAULT 'public',
+        snmp_port INT DEFAULT 161,
+        telnet_username VARCHAR(100) DEFAULT '',
+        telnet_password VARCHAR(100) DEFAULT '',
+        telnet_port INT DEFAULT 23,
+        ssh_port INT DEFAULT 22,
+        connection_type ENUM('telnet','ssh') DEFAULT 'telnet',
+        pon_type ENUM('gpon','epon','gepon') DEFAULT 'gpon',
+        total_pon INT DEFAULT 8,
+        description TEXT,
+        is_active TINYINT(1) DEFAULT 1,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+    CREATE TABLE IF NOT EXISTS olt_onus (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        olt_device_id INT NOT NULL,
+        pon_port VARCHAR(20) NOT NULL,
+        onu_id INT DEFAULT NULL,
+        serial_number VARCHAR(50) DEFAULT NULL,
+        name VARCHAR(100) DEFAULT '',
+        onu_type VARCHAR(50) DEFAULT '',
+        customer_id INT DEFAULT NULL,
+        vlan INT DEFAULT NULL,
+        status VARCHAR(20) DEFAULT 'unknown',
+        rx_power DECIMAL(8,2) DEFAULT NULL,
+        tx_power DECIMAL(8,2) DEFAULT NULL,
+        distance DECIMAL(8,2) DEFAULT NULL,
+        last_seen DATETIME DEFAULT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_olt_onus_sn (serial_number),
+        INDEX idx_olt_onus_pon (olt_device_id, pon_port),
+        FOREIGN KEY (olt_device_id) REFERENCES olt_devices(id) ON DELETE CASCADE,
+        FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     ";
 
     $statements = array_filter(array_map('trim', explode(';', $sql)));
