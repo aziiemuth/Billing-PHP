@@ -1,0 +1,7 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /billing-php/
+    
+    # Route /voucher to voucher.php
+    RewriteRule ^voucher$ voucher.php [L,QSA]
+</IfModule>

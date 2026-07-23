@@ -904,6 +904,10 @@ if (isset($_GET['switch_router'])) {
                 <i class="fas fa-money-bill-wave"></i>
                 <span>Bayar</span>
             </a>
+            <a href="<?php echo APP_URL; ?>/sales/history.php" class="bottom-nav-item <?php echo basename($_SERVER['PHP_SELF']) === 'history.php' ? 'active' : ''; ?>">
+                <i class="fas fa-history"></i>
+                <span>Riwayat</span>
+            </a>
             <a href="<?php echo APP_URL; ?>/sales/profile.php" class="bottom-nav-item <?php echo basename($_SERVER['PHP_SELF']) === 'profile.php' ? 'active' : ''; ?>">
                 <i class="fas fa-user"></i>
                 <span>Profile</span>
@@ -923,26 +927,10 @@ if (isset($_GET['switch_router'])) {
                     <h1><?php echo htmlspecialchars($pageTitle); ?></h1>
                 </div>
                 <div class="header-actions">
-                    <!-- Theme Toggle -->
-                    <button class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode">
+                    <!-- Theme Toggle (Pojok Kanan) -->
+                    <button class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode" style="margin-right: 0;">
                         <i class="fas fa-moon" id="themeIcon"></i>
                     </button>
-
-                    <button class="menu-toggle" onclick="toggleSidebar()"
-                        style="display: none; background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1.5rem;">
-                        <i class="fas fa-bars"></i>
-                    </button>
-                    <span style="color: var(--text-secondary);">
-                        <i class="fas fa-user-circle"></i>
-                        <?php echo htmlspecialchars($_SESSION['sales']['name'] ?? 'Sales'); ?>
-                    </span>
-                    <span class="badge badge-success" style="margin-left: 10px; background: var(--neon-green); color: #000;">
-                        <?php 
-                        // Refresh balance
-                        $me = getSalesUser($_SESSION['sales']['id']);
-                        echo formatCurrency($me['deposit_balance']); 
-                        ?>
-                    </span>
                 </div>
             </div>
         <?php endif; ?>

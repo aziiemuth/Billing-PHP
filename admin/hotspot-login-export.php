@@ -22,7 +22,7 @@ $supportWhatsAppUrl = $waDigits !== '' ? ('https://wa.me/' . $waDigits) : '';
 
 $config = [
     'brandName' => $appName,
-    'buyVoucherUrl' => $appUrl . '/voucher',
+    'buyVoucherUrl' => $appUrl . '/voucher.php',
     'voucherStatusUrl' => $appUrl . '/voucher-status.php',
     'customerPortalUrl' => $appUrl . '/portal/login.php',
     'supportWhatsAppUrl' => $supportWhatsAppUrl,
@@ -40,13 +40,14 @@ ob_start();
     </div>
 
     <p style="color: var(--text-muted); margin-bottom: 14px;">
-        Copy isi di bawah ini ke file <strong>mikrotik-hotspot-login/config.js</strong> sebelum upload ke MikroTik.
+        File template HTML Hotspot lengkap tersedia di folder <strong>templates/hotspot-login/</strong> di dalam project ini.<br>
+        Copy konfigurasi di bawah ini dan simpan ke file <strong>templates/hotspot-login/config.js</strong> sebelum di-upload ke MikroTik.
     </p>
 
     <textarea id="configJs" class="form-control" style="height: 260px; font-family: monospace; white-space: pre;"><?php echo htmlspecialchars($configJs); ?></textarea>
 
     <div style="display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap;">
-        <button type="button" class="btn btn-primary" onclick="copyConfig()"><i class="fas fa-copy"></i> Copy</button>
+        <button type="button" class="btn btn-primary" onclick="copyConfig()"><i class="fas fa-copy"></i> Copy Config</button>
         <a class="btn btn-secondary" href="settings.php"><i class="fas fa-arrow-left"></i> Kembali</a>
     </div>
 </div>

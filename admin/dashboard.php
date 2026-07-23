@@ -281,17 +281,24 @@ ob_start();
         <div class="card-header"
             style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <h3 class="card-title"><i class="fas fa-chart-area"></i> Traffic Monitor</h3>
-            <select id="interfaceSelector" onchange="changeInterface(this.value)"
-                class="form-control" style="width: auto; padding: 6px 12px;">
-                <?php foreach ($interfaces as $iface): ?>
-                    <option value="<?php echo htmlspecialchars($iface['name'] ?? ''); ?>">
-                        <?php echo htmlspecialchars($iface['name'] ?? ''); ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;"><i class="fas fa-ethernet"></i> Interface:</span>
+                <select id="interfaceSelector" onchange="changeInterface(this.value)"
+                    class="form-control" style="width: auto; min-width: 110px; padding: 5px 12px; font-size: 0.85rem; border-radius: 8px; background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-color);">
+                    <?php if (empty($interfaces)): ?>
+                        <option value="ether1">ether1 (Default)</option>
+                    <?php else: ?>
+                        <?php foreach ($interfaces as $iface): ?>
+                            <option value="<?php echo htmlspecialchars($iface['name'] ?? ''); ?>">
+                                <?php echo htmlspecialchars($iface['name'] ?? ''); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </select>
+            </div>
         </div>
-        <div>
-            <canvas id="trafficChart" height="250"></canvas>
+        <div style="height: 220px; position: relative;">
+            <canvas id="trafficChart"></canvas>
         </div>
     </div>
 
@@ -378,13 +385,15 @@ ob_start();
 </div>
 
 <!-- Charts -->
-<div style="display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 20px;" id="charts-container">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; margin-top: 20px;" id="charts-container">
     <!-- Revenue Chart -->
     <div class="card">
         <div class="card-header">
             <h3 class="card-title"><i class="fas fa-chart-line"></i> Pendapatan Bulanan</h3>
         </div>
-        <canvas id="revenueChart" height="250"></canvas>
+        <div style="height: 220px; position: relative;">
+            <canvas id="revenueChart"></canvas>
+        </div>
     </div>
 
     <!-- Customer Growth Chart -->
@@ -392,7 +401,9 @@ ob_start();
         <div class="card-header">
             <h3 class="card-title"><i class="fas fa-chart-bar"></i> Pelanggan Baru</h3>
         </div>
-        <canvas id="customerChart" height="250"></canvas>
+        <div style="height: 220px; position: relative;">
+            <canvas id="customerChart"></canvas>
+        </div>
     </div>
 </div>
 
@@ -506,6 +517,7 @@ ob_start();
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
             plugins: {
                 legend: { display: false }
             },
@@ -544,6 +556,7 @@ ob_start();
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
             plugins: {
                 legend: { display: false }
             },
@@ -606,6 +619,7 @@ ob_start();
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
                 animation: { duration: 300 },
                 interaction: { mode: 'index', intersect: false },
                 plugins: {

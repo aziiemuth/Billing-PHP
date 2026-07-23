@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotspot Login</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="login-container">
+        <h2 class="brand-title" id="brandTitle">Hotspot Login</h2>
+        <p class="brand-subtitle">Silakan masukkan Kode Voucher / Username Anda</p>
+
+        <span style="display:none;">$(if error)</span>
+        <div class="alert-error">
+            <i class="fas fa-exclamation-circle"></i> $(error)
+        </div>
+        <span style="display:none;">$(endif)</span>
+
+        <!-- Standard MikroTik CHAP Form -->
+        <form name="sendin" action="$(link-login-only)" method="post" style="display:none">
+            <input type="hidden" name="username" />
+            <input type="hidden" name="password" />
+            <input type="hidden" name="dst" value="$(link-orig)" />
+            <input type="hidden" name="popup" value="true" />
+        </form>
+
+        <form name="login" action="$(link-login-only)" method="post" $(if chap-id) onSubmit="return doLogin()" $(endif)>
+            <input type="hidden" name="dst" value="$(link-orig)" />
+            <input type="hidden" name="popup" value="true" />
+
+            <div class="form-group">
+                <label><i class="fas fa-ticket-alt"></i> Kode Voucher / Username</label>
+                <input type="text" name="username" class="input-control" value="" placeholder="Masukkan kode..." required autofocus autocomplete="off">
+            </div>
+
+            <div class="form-group" id="passGroup">
+                <label><i class="fas fa-lock"></i> Password (Opsional)</label>
+                <input type="password" name="password" class="input-control" placeholder="Kosongkan jika voucher sama">
+            </div>
+
+            <button type="submit" class="btn-primary"><i class="fas fa-sign-in-alt"></i> MASUK SEKARANG</button>
+        </form>
+
+        <div class="action-grid">
+            <a href="#" id="btnBuyVoucher" class="btn-action" target="_blank">
+                <i class="fas fa-shopping-cart" style="color: var(--accent-cyan);"></i> Beli Voucher
+            </a>
+            <a href="#" id="btnVoucherStatus" class="btn-action" target="_blank">
+                <i class="fas fa-search" style="color: var(--accent-purple);"></i> Cek Status
+            </a>
+        </div>
+
+        <div class="footer-contacts">
+            <a href="#" id="linkWa" class="contact-link" target="_blank" style="display:none;"><i class="fab fa-whatsapp"></i> Bantuan WA</a>
+            <a href="#" id="linkPortal" class="contact-link" target="_blank"><i class="fas fa-user-circle"></i> Portal Pelanggan</a>
+        </div>
+    </div>
+
+    <!-- Script Configuration Integration -->
+    <script src="config.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            if (window.athiiefHotspotConfig) {
+                const cfg = window.athiiefHotspotConfig;
+                if (cfg.brandName) document.getElementById('brandTitle').textContent = cfg.brandName;
+                if (cfg.buyVoucherUrl) document.getElementById('btnBuyVoucher').href = cfg.buyVoucherUrl;
+                if (cfg.voucherStatusUrl) document.getElementById('btnVoucherStatus').href = cfg.voucherStatusUrl;
+                if (cfg.customerPortalUrl) document.getElementById('linkPortal').href = cfg.customerPortalUrl;
+                
+                if (cfg.supportWhatsAppUrl) {
+                    const waEl = document.getElementById('linkWa');
+                    waEl.href = cfg.supportWhatsAppUrl;
+                    waEl.style.display = 'inline-block';
+                }
+            }
+            const errBox = document.querySelector('.alert-error');
+            if (errBox && errBox.textContent.includes('$(error)')) {
+                errBox.style.display = 'none';
+            }
+        });
+    </script>
+
+    <span style="display:none;">$(if chap-id)</span>
+    <script src="md5.js"></script>
+    <script>
+        function doLogin() {
+            document.sendin.username.value = document.login.username.value;
+            document.sendin.password.value = hexMD5('$(chap-id)' + document.login.password.value + '$(chap-challenge)');
+            document.sendin.submit();
+            return false;
+        }
+    </script>
+    <span style="display:none;">$(endif)</span>
+</body>
+</html>

@@ -153,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="container">
     <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
-            <a href="<?php echo htmlspecialchars(rtrim(APP_URL, '/') . '/index.php'); ?>" style="color:#94a3b8;text-decoration:none;font-size:13px;">â† Kembali</a>
+            <a href="<?php echo htmlspecialchars(rtrim(APP_URL, '/') . '/index.php'); ?>" onclick="if(window.history.length > 1){window.history.back(); return false;}" style="color: #cbd5e1; text-decoration: none; font-size: 13px; font-weight: 600; background: rgba(255, 255, 255, 0.08); padding: 8px 16px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: background 0.2s;"><i class="bi bi-arrow-left"></i> Kembali</a>
             <a href="<?php echo htmlspecialchars(rtrim(APP_URL, '/') . '/index.php#packages'); ?>" style="color:#67e8f9;text-decoration:none;font-size:13px;">Lihat Paket</a>
         </div>
         <h1 class="title">Voucher Hotspot</h1>

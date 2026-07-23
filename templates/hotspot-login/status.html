@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status Hotspot</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        /* $(if advert-pending == 'yes') */
+            var popup = '';
+            function focusAdvert() {
+                if (window.focus) popup.focus();
+            }
+            function openAdvert() {
+                popup = open('$(link-advert)', 'advert', 'toolbar=0,location=0,directories=0,status=0,menubars=0,resizable=1,width=450,height=380');
+                setTimeout("focusAdvert()", 1000);
+            }
+        /* $(endif) */
+        function openLogout() {
+            if (window.name != 'hotspot_status') return true;
+            open('$(link-logout)', 'hotspot_logout', 'toolbar=0,location=0,directories=0,status=0,menubars=0,resizable=1,width=280,height=250');
+            window.close();
+            return false;
+        }
+    </script>
+</head>
+<body $(if advert-pending == 'yes') onLoad="openAdvert()" $(endif)>
+    <div class="login-container">
+        <h2 class="brand-title"><i class="fas fa-wifi"></i> Status Koneksi</h2>
+        <p class="brand-subtitle">Anda Terhubung ke Internet</p>
+
+        <div style="background: rgba(0, 255, 136, 0.15); border: 1px solid #00ff88; color: #00ff88; padding: 12px; border-radius: 10px; font-weight: 600; margin-bottom: 20px;">
+            <i class="fas fa-check-circle"></i> User: $(username)
+        </div>
+
+        <div style="text-align: left; background: var(--input-bg); padding: 15px; border-radius: 10px; margin-bottom: 20px; font-size: 0.88rem; line-height: 1.8;">
+            <div><strong>IP Address:</strong> $(ip)</div>
+            <div><strong>Terpakai:</strong> $(bytes-in-nice) / $(bytes-out-nice)</div>
+            <div><strong>Uptime:</strong> $(uptime)</div>
+            <span style="display:none;">$(if session-time-left)</span>
+            <div><strong>Sisa Waktu:</strong> $(session-time-left)</div>
+            <span style="display:none;">$(endif)</span>
+            <span style="display:none;">$(if remain-bytes-total)</span>
+            <div><strong>Sisa Kuota:</strong> $(remain-bytes-total-nice)</div>
+            <span style="display:none;">$(endif)</span>
+        </div>
+
+        <form action="$(link-logout)" name="logout" onSubmit="return openLogout()">
+            <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, #ff4757, #ff6b81); box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);">
+                <i class="fas fa-power-off"></i> LOGOUT / KELUAR
+            </button>
+        </form>
+    </div>
+</body>
+</html>
