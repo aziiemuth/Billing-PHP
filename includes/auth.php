@@ -3,12 +3,12 @@
  * Authentication Functions
  */
 
-if (!file_exists(__DIR__ . '/config.php')) {
+if (!file_exists(__DIR__ . '/config.php') || !file_exists(__DIR__ . '/installed.lock')) {
     // Detect if we are in a subdirectory
     $installPath = 'install.php';
-    if (file_exists('../install.php')) {
+    if (file_exists(__DIR__ . '/../install.php')) {
         $installPath = '../install.php';
-    } elseif (file_exists('../../install.php')) {
+    } elseif (file_exists(__DIR__ . '/../../install.php')) {
         $installPath = '../../install.php';
     }
     

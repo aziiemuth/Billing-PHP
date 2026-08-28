@@ -3,7 +3,22 @@
  * Database Connection
  */
 
-require_once __DIR__ . '/config.php';
+if (!file_exists(__DIR__ . '/config.php') || !file_exists(__DIR__ . '/installed.lock')) {
+    if (php_sapi_name() !== 'cli' && !headers_sent()) {
+        $installPath = 'install.php';
+        if (file_exists(__DIR__ . '/../install.php')) {
+            $installPath = '../install.php';
+        } elseif (file_exists(__DIR__ . '/../../install.php')) {
+            $installPath = '../../install.php';
+        }
+        header("Location: $installPath");
+        exit;
+    }
+}
+
+if (file_exists(__DIR__ . '/config.php')) {
+    require_once __DIR__ . '/config.php';
+}
 
 function getDB() {
     static $pdo = null;

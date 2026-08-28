@@ -1360,6 +1360,18 @@ function formatBytes($bytes, $precision = 2)
     return round($bytes, $precision) . ' ' . $units[$pow];
 }
 
+// Format bits to human readable network speed format (bps, Kbps, Mbps, Gbps)
+function formatBits($bits, $precision = 2)
+{
+    $bits = is_numeric($bits) ? (float) $bits : 0;
+    if ($bits <= 0) return '0 bps';
+    $units = ['bps', 'Kbps', 'Mbps', 'Gbps', 'Tbps'];
+    $pow = floor(log($bits) / log(1000));
+    $pow = max(0, min($pow, count($units) - 1));
+    $bits /= pow(1000, $pow);
+    return round($bits, $precision) . ' ' . $units[$pow];
+}
+
 function getBackupDirectory()
 {
     return __DIR__ . '/../backups/';

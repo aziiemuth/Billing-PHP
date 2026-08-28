@@ -1,6 +1,6 @@
 <?php
 /**
- * ONU Provisioning - Register new ONUs to OLT via Telnet CLI
+ * ONU Provisioning & Script Generator - Register new ONUs to OLT via CLI / Script
  */
 
 require_once '../includes/auth.php';
@@ -8,7 +8,7 @@ requireAdminLogin();
 
 require_once '../includes/olt_brands.php';
 
-$pageTitle = 'ONU Provisioning';
+$pageTitle = 'ONU Provisioning & Script Generator';
 
 $devices = getActiveOltDevices();
 $customers = fetchAll("SELECT id, name, pppoe_username, phone FROM customers ORDER BY name ASC");
@@ -26,28 +26,45 @@ ob_start();
         .provision-grid { grid-template-columns: 1fr; }
     }
     .cli-output {
-        background: #0d1117;
+        background: #090d16;
         color: #c9d1d9;
         font-family: 'JetBrains Mono', 'Courier New', monospace;
         font-size: 0.8rem;
         padding: 15px;
         border-radius: 8px;
-        border: 1px solid #30363d;
-        max-height: 400px;
+        border: 1px solid rgba(255,255,255,0.08);
+        max-height: 380px;
         overflow-y: auto;
         white-space: pre-wrap;
         word-break: break-all;
         line-height: 1.6;
     }
     .cli-output .cmd { color: #58a6ff; }
-    .cli-output .success { color: #3fb950; }
-    .cli-output .error { color: #f85149; }
+    .cli-output .success { color: #3fb950; font-weight: bold; }
+    .cli-output .error { color: #f85149; font-weight: bold; }
     .cli-output .info { color: #d29922; }
+
+    .script-box {
+        background: #090d16;
+        color: #38ef7d;
+        font-family: 'JetBrains Mono', 'Courier New', monospace;
+        font-size: 0.82rem;
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 245, 255, 0.2);
+        max-height: 380px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        word-break: break-all;
+        line-height: 1.6;
+    }
 
     .uncfg-list {
         list-style: none;
         padding: 0;
         margin: 0;
+        max-height: 250px;
+        overflow-y: auto;
     }
     .uncfg-item {
         display: flex;
@@ -110,132 +127,270 @@ ob_start();
         color: var(--neon-green);
     }
     .step i { margin-right: 5px; }
+
+    .tab-btn-group {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 15px;
+        background: rgba(0,0,0,0.25);
+        padding: 5px;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        overflow-x: auto;
+    }
+    .tab-btn {
+        flex: 1;
+        padding: 9px 10px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        border-radius: 7px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+    .tab-btn:hover:not(.active) {
+        color: var(--text-primary);
+        background: rgba(255,255,255,0.05);
+    }
+    .tab-btn.active {
+        background: var(--neon-cyan);
+        color: #000;
+        box-shadow: 0 2px 8px rgba(0, 245, 255, 0.3);
+    }
+    .tab-badge {
+        background: rgba(255, 255, 255, 0.15);
+        color: var(--text-primary);
+        padding: 1px 7px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-block;
+        line-height: 1.2;
+    }
+    .tab-btn.active .tab-badge {
+        background: rgba(0, 0, 0, 0.25);
+        color: #000;
+    }
+
+    .adv-accordion {
+        background: rgba(0,0,0,0.2);
+        border: 1px dashed var(--border-color);
+        border-radius: 8px;
+        padding: 12px;
+        margin-top: 15px;
+        margin-bottom: 15px;
+    }
+    .adv-toggle {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        font-size: 0.85rem;
+        color: var(--neon-cyan);
+        font-weight: 600;
+    }
 </style>
 
 <!-- Steps Indicator -->
 <div class="step-indicator">
-    <div class="step active" id="step1"><i class="fas fa-server"></i> Pilih OLT</div>
-    <div class="step" id="step2"><i class="fas fa-search"></i> Scan Unconfigured</div>
-    <div class="step" id="step3"><i class="fas fa-plus-circle"></i> Register ONU</div>
+    <div class="step active" id="step1"><i class="fas fa-server"></i> 1. Pilih OLT</div>
+    <div class="step" id="step2"><i class="fas fa-search"></i> 2. Scan Unconfigured</div>
+    <div class="step" id="step3"><i class="fas fa-file-code"></i> 3. Generate & Register</div>
 </div>
 
 <div class="provision-grid">
     <!-- Left Panel: Configuration -->
     <div>
-        <!-- Step 1: Select OLT -->
         <div class="card" id="configCard">
             <div class="card-header">
-                <h3 class="card-title"><i class="fas fa-cog"></i> Konfigurasi Provisioning</h3>
+                <h3 class="card-title"><i class="fas fa-sliders-h"></i> Form Provisioning & Script Generator</h3>
             </div>
             <div class="card-body">
                 <div class="form-group">
                     <label class="form-label">OLT Device *</label>
                     <select id="oltSelect" class="form-control" onchange="onOltChange()">
-                        <option value="">-- Pilih OLT --</option>
+                        <option value="">-- Pilih OLT Device --</option>
                         <?php foreach ($devices as $d): ?>
                             <option value="<?php echo $d['id']; ?>" 
                                     data-brand="<?php echo $d['brand']; ?>" 
                                     data-pon="<?php echo $d['total_pon']; ?>"
+                                    data-pontype="<?php echo $d['pon_type'] ?? 'gpon'; ?>"
                                     data-host="<?php echo htmlspecialchars($d['host']); ?>">
-                                <?php echo htmlspecialchars($d['name']); ?> (<?php echo strtoupper($d['brand']); ?>)
+                                <?php echo htmlspecialchars($d['name']); ?> (<?php echo strtoupper($d['brand']); ?> - <?php echo strtoupper($d['pon_type'] ?? 'GPON'); ?>)
                             </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
 
-                <div class="form-group">
-                    <label class="form-label">PON Port *</label>
-                    <select id="ponSelect" class="form-control" disabled>
-                        <option value="">-- Pilih OLT dulu --</option>
-                    </select>
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label class="form-label">PON Port *</label>
+                        <select id="ponSelect" class="form-control" disabled onchange="onInputChange()">
+                            <option value="">-- Pilih OLT dulu --</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button type="button" onclick="scanUnconfigured()" class="btn btn-info" id="scanUncfgBtn" disabled style="width: 100%; white-space: nowrap;">
+                            <i class="fas fa-search"></i> Scan Uncfg
+                        </button>
+                    </div>
                 </div>
 
-                <div style="text-align: right; margin-bottom: 15px;">
-                    <button onclick="scanUnconfigured()" class="btn btn-info" id="scanUncfgBtn" disabled>
-                        <i class="fas fa-search"></i> Scan Unconfigured ONU
-                    </button>
-                </div>
+                <hr style="border-color: var(--border-color); margin: 15px 0;">
 
-                <hr style="border-color: var(--border-color); margin: 20px 0;">
-
-                <!-- Provision Form -->
-                <h4 style="font-size: 0.95rem; color: var(--neon-cyan); margin-bottom: 15px;"><i class="fas fa-plus-circle"></i> Register ONU</h4>
-
+                <!-- Form Inputs -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                     <div class="form-group">
                         <label class="form-label">ONU ID *</label>
-                        <input type="number" id="onuId" class="form-control" min="1" placeholder="1">
+                        <input type="number" id="onuId" class="form-control" min="1" value="1" placeholder="1" oninput="onInputChange()">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">VLAN</label>
-                        <input type="number" id="vlan" class="form-control" value="100" min="1" max="4094">
+                        <label class="form-label">VLAN ID *</label>
+                        <input type="number" id="vlan" class="form-control" value="100" min="1" max="4094" oninput="onInputChange()">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">SN / MAC Address *</label>
-                    <input type="text" id="serialNumber" class="form-control" required placeholder="Contoh: ZTEG12345678 / 0011.2233.4455">
+                    <label class="form-label">Serial Number (SN) / MAC *</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="serialNumber" class="form-control" required placeholder="Contoh: ZTEGC1234567 / 48575443... / MAC" oninput="onInputChange()">
+                        <button type="button" class="btn btn-secondary" onclick="pasteClipboard()" title="Paste from clipboard"><i class="fas fa-paste"></i></button>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label class="form-label">Nama / Deskripsi ONU</label>
+                        <input type="text" id="onuName" class="form-control" placeholder="Pelanggan-001" oninput="onInputChange()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">ONU Type / Model</label>
+                        <input type="text" id="onuType" class="form-control" value="default" placeholder="default, F609, HG8245, dll." oninput="onInputChange()">
+                    </div>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Nama ONU</label>
-                    <input type="text" id="onuName" class="form-control" placeholder="Pelanggan-001">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">ONU Type</label>
-                    <input type="text" id="onuType" class="form-control" value="default" placeholder="HG260, F660, dll.">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Link ke Customer (opsional)</label>
-                    <select id="customerSelect" class="form-control">
+                    <label class="form-label">Link ke Pelanggan (Otomatis nama & username)</label>
+                    <select id="customerSelect" class="form-control" onchange="onCustomerChange()">
                         <option value="">-- Tidak di-link --</option>
                         <?php foreach ($customers as $c): ?>
-                            <option value="<?php echo $c['id']; ?>">
+                            <option value="<?php echo $c['id']; ?>" data-name="<?php echo htmlspecialchars($c['name']); ?>" data-username="<?php echo htmlspecialchars($c['pppoe_username']); ?>">
                                 <?php echo htmlspecialchars($c['name']); ?> (<?php echo htmlspecialchars($c['pppoe_username']); ?>)
                             </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
 
-                <button onclick="provisionOnu()" class="btn btn-success" id="provisionBtn" style="width: 100%;">
-                    <i class="fas fa-check-circle"></i> Register ONU
-                </button>
+                <!-- Advanced Options Accordion -->
+                <div class="adv-accordion">
+                    <div class="adv-toggle" onclick="toggleAdvanced()">
+                        <span><i class="fas fa-cogs"></i> Pengaturan Profile Lanjutan</span>
+                        <i class="fas fa-chevron-down" id="advIcon"></i>
+                    </div>
+                    <div id="advContent" style="display: none; margin-top: 12px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div class="form-group" style="margin-bottom: 8px;">
+                                <label class="form-label">Mode Layanan</label>
+                                <select id="onuMode" class="form-control" onchange="onInputChange()">
+                                    <option value="bridge">Bridge (PPPoE di Router WiFi)</option>
+                                    <option value="pppoe">PPPoE di ONT</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 8px;">
+                                <label class="form-label">Line Profile / TCONT</label>
+                                <input type="text" id="lineProfile" class="form-control" value="1" oninput="onInputChange()">
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div class="form-group" style="margin-bottom: 8px;">
+                                <label class="form-label">Service Profile / GEM Port</label>
+                                <input type="text" id="srvProfile" class="form-control" value="1" oninput="onInputChange()">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 8px;">
+                                <label class="form-label">Service Port ID (ZTE/Huawei)</label>
+                                <input type="number" id="servicePort" class="form-control" placeholder="Auto" oninput="onInputChange()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button Grid -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px;">
+                    <button type="button" onclick="generateScript()" class="btn btn-info" id="genScriptBtn" style="width: 100%;">
+                        <i class="fas fa-code"></i> Generate Script
+                    </button>
+                    <button type="button" onclick="provisionOnu()" class="btn btn-success" id="provisionBtn" style="width: 100%;">
+                        <i class="fas fa-rocket"></i> Register ke OLT
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Right Panel: Results -->
+    <!-- Right Panel: Results, Unconfigured List & Script Preview -->
     <div>
-        <!-- Unconfigured ONUs -->
-        <div class="card" id="uncfgCard">
+        <!-- Tab Group: Script Preview vs CLI Output vs Unconfigured -->
+        <div class="tab-btn-group">
+            <button type="button" class="tab-btn active" id="tabScriptBtn" onclick="switchTab('script')">
+                <i class="fas fa-file-code"></i> Script Register
+            </button>
+            <button type="button" class="tab-btn" id="tabUncfgBtn" onclick="switchTab('uncfg')">
+                <i class="fas fa-search"></i> Unconfigured <span class="tab-badge" id="uncfgCount">0</span>
+            </button>
+            <button type="button" class="tab-btn" id="tabCliBtn" onclick="switchTab('cli')">
+                <i class="fas fa-terminal"></i> Terminal CLI
+            </button>
+        </div>
+
+        <!-- Script Generator Tab -->
+        <div class="card" id="cardScript">
             <div class="card-header">
-                <h3 class="card-title"><i class="fas fa-question-circle"></i> Unconfigured ONUs</h3>
-                <span id="uncfgCount" class="badge badge-info" style="display: none;">0</span>
+                <h3 class="card-title" id="scriptTitle"><i class="fas fa-code"></i> Preview Script CLI</h3>
+                <div style="display: flex; gap: 6px;">
+                    <button type="button" onclick="copyScript()" class="btn btn-secondary btn-sm" id="copyBtn"><i class="fas fa-copy"></i> Salin Script</button>
+                    <button type="button" onclick="downloadScript()" class="btn btn-secondary btn-sm" title="Unduh File"><i class="fas fa-download"></i></button>
+                </div>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <pre class="script-box" id="scriptOutput">-- Pilih OLT dan isi formulir untuk meng-generate script CLI register --</pre>
+            </div>
+        </div>
+
+        <!-- Unconfigured ONUs Tab -->
+        <div class="card" id="cardUncfg" style="display: none;">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-question-circle"></i> Unconfigured ONUs Terdeteksi</h3>
+                <button onclick="scanUnconfigured()" class="btn btn-info btn-sm"><i class="fas fa-sync-alt"></i> Rescan</button>
             </div>
             <div class="card-body">
                 <div id="uncfgLoading" style="display: none; text-align: center; padding: 30px;">
                     <i class="fas fa-spinner fa-spin" style="font-size: 1.5rem; color: var(--neon-cyan);"></i>
-                    <div style="color: var(--text-muted); margin-top: 10px;">Scanning via Telnet...</div>
+                    <div style="color: var(--text-muted); margin-top: 10px;">Scanning unconfigured ONU via Telnet...</div>
                 </div>
                 <ul class="uncfg-list" id="uncfgList">
                     <li style="text-align: center; padding: 30px; color: var(--text-muted);">
                         <i class="fas fa-search" style="font-size: 1.5rem; opacity: 0.3; display: block; margin-bottom: 10px;"></i>
-                        Pilih OLT dan PON, lalu klik "Scan Unconfigured ONU"
+                        Pilih OLT dan klik "Scan Uncfg" untuk mendeteksi ONT yang tercolok baru
                     </li>
                 </ul>
             </div>
         </div>
 
-        <!-- CLI Output -->
-        <div class="card" style="margin-top: 20px;">
+        <!-- CLI Output Terminal Tab -->
+        <div class="card" id="cardCli" style="display: none;">
             <div class="card-header">
-                <h3 class="card-title"><i class="fas fa-terminal"></i> CLI Output</h3>
+                <h3 class="card-title"><i class="fas fa-terminal"></i> Eksekusi Telnet / SSH Output</h3>
                 <button onclick="clearOutput()" class="btn btn-secondary btn-sm"><i class="fas fa-eraser"></i> Clear</button>
             </div>
             <div class="card-body" style="padding: 0;">
-                <div class="cli-output" id="cliOutput">Menunggu perintah...</div>
+                <div class="cli-output" id="cliOutput">Menunggu eksekusi perintah...</div>
             </div>
         </div>
     </div>
@@ -243,13 +398,38 @@ ob_start();
 
 <script>
 let currentBrand = '';
+let currentPonType = 'gpon';
 let currentOltId = 0;
+let generatedScriptText = '';
+
+function switchTab(tab) {
+    document.getElementById('cardScript').style.display = tab === 'script' ? 'block' : 'none';
+    document.getElementById('cardUncfg').style.display = tab === 'uncfg' ? 'block' : 'none';
+    document.getElementById('cardCli').style.display = tab === 'cli' ? 'block' : 'none';
+
+    document.getElementById('tabScriptBtn').classList.toggle('active', tab === 'script');
+    document.getElementById('tabUncfgBtn').classList.toggle('active', tab === 'uncfg');
+    document.getElementById('tabCliBtn').classList.toggle('active', tab === 'cli');
+}
+
+function toggleAdvanced() {
+    const el = document.getElementById('advContent');
+    const icon = document.getElementById('advIcon');
+    if (el.style.display === 'none') {
+        el.style.display = 'block';
+        icon.className = 'fas fa-chevron-up';
+    } else {
+        el.style.display = 'none';
+        icon.className = 'fas fa-chevron-down';
+    }
+}
 
 function onOltChange() {
     const select = document.getElementById('oltSelect');
     const option = select.options[select.selectedIndex];
     currentOltId = parseInt(select.value) || 0;
     currentBrand = option?.dataset?.brand || '';
+    currentPonType = option?.dataset?.pontype || 'gpon';
     const totalPon = parseInt(option?.dataset?.pon) || 8;
 
     const ponSelect = document.getElementById('ponSelect');
@@ -258,7 +438,6 @@ function onOltChange() {
     document.getElementById('scanUncfgBtn').disabled = !currentOltId;
 
     if (currentOltId) {
-        // Generate PON ports based on brand
         const ports = generatePonPorts(currentBrand, totalPon);
         ports.forEach(port => {
             const opt = document.createElement('option');
@@ -267,7 +446,29 @@ function onOltChange() {
             ponSelect.appendChild(opt);
         });
 
+        // Set default first port
+        if (ports.length > 0) {
+            ponSelect.value = ports[0];
+        }
+
         setStep(1);
+        generateScript();
+    }
+}
+
+function onCustomerChange() {
+    const select = document.getElementById('customerSelect');
+    const option = select.options[select.selectedIndex];
+    if (option && select.value) {
+        const name = option.dataset.name || '';
+        document.getElementById('onuName').value = name;
+        onInputChange();
+    }
+}
+
+function onInputChange() {
+    if (currentOltId) {
+        generateScript();
     }
 }
 
@@ -288,6 +489,89 @@ function generatePonPorts(brand, total) {
     return ports;
 }
 
+function generateScript() {
+    const pon = document.getElementById('ponSelect').value || '1/1/1';
+    const onuId = document.getElementById('onuId').value || '1';
+    const sn = document.getElementById('serialNumber').value || 'ZTEGC1234567';
+    const name = document.getElementById('onuName').value || 'Pelanggan';
+    const onuType = document.getElementById('onuType').value || 'default';
+    const vlan = document.getElementById('vlan').value || '100';
+    const mode = document.getElementById('onuMode').value || 'bridge';
+    const lineProfile = document.getElementById('lineProfile').value || '1';
+    const srvProfile = document.getElementById('srvProfile').value || '1';
+    const servicePort = document.getElementById('servicePort').value || onuId;
+
+    const select = document.getElementById('oltSelect');
+    const option = select.options[select.selectedIndex];
+    const brand = option?.dataset?.brand || currentBrand || 'zte';
+    const ponType = option?.dataset?.pontype || currentPonType || 'gpon';
+
+    const params = new URLSearchParams({
+        action: 'generate_script',
+        olt_id: currentOltId,
+        brand: brand,
+        pon_type: ponType,
+        pon: pon,
+        onu_id: onuId,
+        sn: sn,
+        name: name,
+        onu_type: onuType,
+        vlan: vlan,
+        mode: mode,
+        line_profile: lineProfile,
+        srv_profile: srvProfile,
+        service_port: servicePort
+    });
+
+    fetch('../api/olt.php?' + params.toString())
+        .then(r => r.json())
+        .then(res => {
+            if (res.success && res.data) {
+                generatedScriptText = res.data.script_text;
+                document.getElementById('scriptOutput').textContent = generatedScriptText;
+                document.getElementById('scriptTitle').innerHTML = '<i class="fas fa-code"></i> ' + (res.data.title || 'Script Register');
+            }
+        })
+        .catch(err => {
+            console.error(err);
+        });
+}
+
+function copyScript() {
+    if (!generatedScriptText) {
+        generateScript();
+    }
+    navigator.clipboard.writeText(generatedScriptText).then(() => {
+        const btn = document.getElementById('copyBtn');
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check" style="color:var(--neon-green);"></i> Tersalin!';
+        setTimeout(() => btn.innerHTML = orig, 2000);
+    }).catch(err => {
+        alert('Gagal menyalin: ' + err.message);
+    });
+}
+
+function downloadScript() {
+    if (!generatedScriptText) return;
+    const blob = new Blob([generatedScriptText], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    const sn = document.getElementById('serialNumber').value || 'ONU';
+    a.href = URL.createObjectURL(blob);
+    a.download = `register_${currentBrand}_${sn}.txt`;
+    a.click();
+}
+
+function pasteClipboard() {
+    navigator.clipboard.readText().then(text => {
+        if (text) {
+            document.getElementById('serialNumber').value = text.trim();
+            onInputChange();
+        }
+    }).catch(err => {
+        alert('Gunakan Ctrl+V untuk menempel SN');
+    });
+}
+
 function scanUnconfigured() {
     if (!currentOltId) { alert('Pilih OLT terlebih dahulu'); return; }
 
@@ -297,10 +581,11 @@ function scanUnconfigured() {
     const list = document.getElementById('uncfgList');
 
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scanning...';
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
     loading.style.display = 'block';
     list.innerHTML = '';
 
+    switchTab('uncfg');
     appendOutput('info', '🔍 Scanning unconfigured ONU via Telnet...');
     setStep(2);
 
@@ -311,21 +596,19 @@ function scanUnconfigured() {
         .then(r => r.json())
         .then(data => {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-search"></i> Scan Unconfigured ONU';
+            btn.innerHTML = '<i class="fas fa-search"></i> Scan Uncfg';
             loading.style.display = 'none';
 
             if (data.success) {
                 const onus = data.data.onus || [];
-                const countBadge = document.getElementById('uncfgCount');
-                countBadge.style.display = 'inline';
-                countBadge.textContent = onus.length;
+                document.getElementById('uncfgCount').textContent = onus.length;
 
                 if (data.data.raw_output) {
                     appendOutput('cmd', data.data.raw_output);
                 }
 
                 if (onus.length === 0) {
-                    list.innerHTML = '<li style="text-align:center; padding:20px; color:var(--text-muted);"><i class="fas fa-check-circle" style="color:var(--neon-green); font-size:1.5rem; display:block; margin-bottom:8px;"></i>Tidak ada ONU unconfigured ditemukan</li>';
+                    list.innerHTML = '<li style="text-align:center; padding:20px; color:var(--text-muted);"><i class="fas fa-check-circle" style="color:var(--neon-green); font-size:1.5rem; display:block; margin-bottom:8px;"></i>Tidak ada ONU unconfigured ditemukan pada PON ini</li>';
                     appendOutput('success', '✅ Tidak ada unconfigured ONU');
                 } else {
                     appendOutput('success', '✅ Ditemukan ' + onus.length + ' unconfigured ONU');
@@ -335,10 +618,10 @@ function scanUnconfigured() {
                         li.onclick = () => selectUnconfigured(onu, li);
                         li.innerHTML = `
                             <div>
-                                <div class="uncfg-sn">${onu.sn}</div>
-                                <div class="uncfg-meta">PON: ${onu.pon || '-'} | Model: ${onu.model || 'Unknown'} | Vendor: ${onu.vendor || '-'}</div>
+                                <div class="uncfg-sn"><i class="fas fa-microchip"></i> ${onu.sn}</div>
+                                <div class="uncfg-meta">PON: <strong>${onu.pon || '-'}</strong> | Model: ${onu.model || 'Unknown'} | Vendor: ${onu.vendor || '-'}</div>
                             </div>
-                            <i class="fas fa-arrow-right" style="color: var(--text-muted);"></i>
+                            <span class="badge badge-info"><i class="fas fa-arrow-right"></i> Pilih</span>
                         `;
                         list.appendChild(li);
                     });
@@ -350,26 +633,28 @@ function scanUnconfigured() {
         })
         .catch(err => {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-search"></i> Scan Unconfigured ONU';
+            btn.innerHTML = '<i class="fas fa-search"></i> Scan Uncfg';
             loading.style.display = 'none';
             appendOutput('error', '❌ Network error: ' + err.message);
         });
 }
 
 function selectUnconfigured(onu, element) {
-    // Deselect all
     document.querySelectorAll('.uncfg-item').forEach(el => el.classList.remove('selected'));
     element.classList.add('selected');
 
-    // Fill form
     document.getElementById('serialNumber').value = onu.sn || '';
-    document.getElementById('onuType').value = onu.model || 'default';
+    if (onu.model && onu.model !== 'Unknown') {
+        document.getElementById('onuType').value = onu.model;
+    }
     if (onu.pon) {
         document.getElementById('ponSelect').value = onu.pon;
     }
 
-    appendOutput('info', '📌 Selected ONU: ' + onu.sn);
+    appendOutput('info', '📌 Selected Unconfigured ONU: ' + onu.sn);
     setStep(3);
+    generateScript();
+    switchTab('script');
 }
 
 function provisionOnu() {
@@ -392,14 +677,16 @@ function provisionOnu() {
         return;
     }
 
-    if (!confirm(`Register ONU?\n\nPON: ${pon}\nONU ID: ${onuId}\nSN: ${sn}\nName: ${name}\nVLAN: ${vlan}`)) {
+    if (!confirm(`Konfirmasi Register ONU ke OLT?\n\nOLT ID: ${currentOltId}\nPON: ${pon}\nONU ID: ${onuId}\nSN: ${sn}\nNama: ${name}\nVLAN: ${vlan}`)) {
         return;
     }
 
     const btn = document.getElementById('provisionBtn');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Registering...';
-    appendOutput('info', '🚀 Provisioning ONU: ' + sn + ' on PON ' + pon + '...');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mendaftarkan...';
+    
+    switchTab('cli');
+    appendOutput('info', '🚀 Mengeksekusi CLI Provisioning ke OLT: ' + sn + ' pada PON ' + pon + '...');
 
     const formData = new FormData();
     formData.append('action', 'provision');
@@ -419,27 +706,25 @@ function provisionOnu() {
     .then(r => r.json())
     .then(data => {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-check-circle"></i> Register ONU';
+        btn.innerHTML = '<i class="fas fa-rocket"></i> Register ke OLT';
 
         if (data.success) {
-            appendOutput('success', '✅ ' + (data.message || 'ONU berhasil di-registrasi'));
+            appendOutput('success', '✅ ' + (data.message || 'ONU berhasil di-registrasi ke OLT'));
             if (data.output) {
                 appendOutput('cmd', data.output);
             }
-            // Clear form
-            document.getElementById('serialNumber').value = '';
-            document.getElementById('onuName').value = '';
-            document.getElementById('onuId').value = '';
+            alert('✅ ONU Berhasil Di-registrasi ke OLT!');
         } else {
             appendOutput('error', '❌ ' + (data.message || 'Provisioning failed'));
             if (data.output) {
                 appendOutput('cmd', data.output);
             }
+            alert('❌ Gagal: ' + (data.message || 'Gagal eksekusi perintah'));
         }
     })
     .catch(err => {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-check-circle"></i> Register ONU';
+        btn.innerHTML = '<i class="fas fa-rocket"></i> Register ke OLT';
         appendOutput('error', '❌ Network error: ' + err.message);
     });
 }

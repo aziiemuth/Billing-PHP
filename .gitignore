@@ -1,5 +1,6 @@
 # Database & Configuration
 includes/config.php
+includes/installed.lock
 
 # Backups
 backups/*

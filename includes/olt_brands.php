@@ -243,14 +243,263 @@ function convertDistance($rawValue, $unit = 'meter')
 
 function getSignalQuality($rxPower)
 {
-    if ($rxPower === null) return ['class' => 'secondary', 'label' => 'N/A'];
-    if ($rxPower > -20)    return ['class' => 'success',   'label' => 'Excellent'];
-    if ($rxPower > -25)    return ['class' => 'success',   'label' => 'Good'];
-    if ($rxPower > -27)    return ['class' => 'warning',   'label' => 'Fair'];
-    return ['class' => 'danger', 'label' => 'Weak'];
+    if ($rxPower === null || $rxPower === '') return ['class' => 'secondary', 'label' => 'No Signal', 'color' => '#888', 'score' => 0];
+    $rx = (float)$rxPower;
+    if ($rx > -20)    return ['class' => 'success',   'label' => 'Sangat Bagus', 'color' => '#00ff88', 'score' => 100];
+    if ($rx > -25)    return ['class' => 'success',   'label' => 'Bagus / Normal', 'color' => '#00f5ff', 'score' => 80];
+    if ($rx > -27)    return ['class' => 'warning',   'label' => 'Perlu Cek', 'color' => '#ffcc00', 'score' => 50];
+    if ($rx > -30)    return ['class' => 'danger',    'label' => 'Redaman Tinggi', 'color' => '#ff6b35', 'score' => 25];
+    return ['class' => 'danger', 'label' => 'Kritis / Loss', 'color' => '#ff4757', 'score' => 10];
 }
 
-// ====================== CLI COMMAND TEMPLATES ======================
+function getOpticalQualityDetail($rxPower)
+{
+    $info = getSignalQuality($rxPower);
+    $rx = $rxPower !== null ? (float)$rxPower : null;
+    
+    $statusText = 'Normal';
+    $recommendation = 'Koneksi optik stabil dan prima.';
+    
+    if ($rx === null) {
+        $statusText = 'Offline / Tidak Terbaca';
+        $recommendation = 'Pastikan ONU menyala dan kabel dropcore terhubung ke port PON.';
+    } elseif ($rx > -15) {
+        $statusText = 'Overpower (Sinyal Terlalu Kuat)';
+        $recommendation = 'Redaman terlalu tinggi/dekat ke OLT, pasang attenuator jika perlu.';
+    } elseif ($rx >= -24) {
+        $statusText = 'Optimal (-15 s/d -24 dBm)';
+        $recommendation = 'Kualitas redaman sangat ideal untuk layanan FTTH / Triple Play.';
+    } elseif ($rx >= -27) {
+        $statusText = 'Sedang / Waspada (-24 s/d -27 dBm)';
+        $recommendation = 'Sinyal masih bekerja namun mendekati ambang batas penurunan performa.';
+    } elseif ($rx >= -30) {
+        $statusText = 'Buruk / High Attenuation (-27 s/d -30 dBm)';
+        $recommendation = 'Periksa splicing fiber, konektor SC/UPC kotor atau bending pada kabel dropcore.';
+    } else {
+        $statusText = 'Kritis / Loss of Signal (< -30 dBm)';
+        $recommendation = 'Sinyal berada di bawah sensitivitas receiver ONU, berpotensi link flapping / RDI.';
+    }
+    
+    return array_merge($info, [
+        'rx_power' => $rx,
+        'status_text' => $statusText,
+        'recommendation' => $recommendation
+    ]);
+}
+
+// ====================== SCRIPT GENERATOR & CLI TEMPLATES ======================
+
+function generateRegistrationScript($brand, $params)
+{
+    $brand = strtolower($brand);
+    $pon = $params['pon'] ?? '1/1/1';
+    $onuId = $params['onu_id'] ?? 1;
+    $sn = trim($params['sn'] ?? '');
+    $name = trim($params['name'] ?? 'Pelanggan');
+    $onuType = trim($params['onu_type'] ?? 'default');
+    $vlan = (int)($params['vlan'] ?? 100);
+    $ponType = strtolower($params['pon_type'] ?? 'gpon');
+    if ($ponType === 'gepon') $ponType = 'epon';
+    
+    $mode = $params['mode'] ?? 'bridge'; // 'bridge' or 'pppoe' / 'hybrid'
+    $pppoeUser = trim($params['pppoe_username'] ?? '');
+    $pppoePass = trim($params['pppoe_password'] ?? '');
+    $lineProfile = trim($params['line_profile'] ?? '1');
+    $srvProfile = trim($params['srv_profile'] ?? '1');
+    $tcont = (int)($params['tcont'] ?? 1);
+    $gemport = (int)($params['gemport'] ?? 1);
+    $servicePort = (int)($params['service_port'] ?? $onuId);
+
+    $cmds = [];
+    $title = strtoupper($brand) . " ({$ponType}) ONU Registration Script";
+
+    switch ($brand) {
+        case 'zte':
+            // Format PON: 1/1/X
+            $ztePon = (strpos($pon, '/') !== false) ? $pon : "1/1/{$pon}";
+            if ($ponType === 'epon') {
+                $cmds = [
+                    "! === [ZTE EPON ONU REGISTRATION] ===",
+                    "enable",
+                    "configure terminal",
+                    "interface epon-olt_{$ztePon}",
+                    " onu {$onuId} type {$onuType} mac {$sn}",
+                    "exit",
+                    "interface epon-onu_{$ztePon}:{$onuId}",
+                    " name {$name}",
+                    " description \"{$name}\"",
+                    " switchport mode trunk vport 1",
+                    " vport-mode port 1 vlan-mode tag {$vlan}",
+                    "exit",
+                    "exit",
+                    "write"
+                ];
+            } else {
+                $cmds = [
+                    "! === [ZTE GPON ONU REGISTRATION (C300/C320/C600)] ===",
+                    "enable",
+                    "configure terminal",
+                    "interface gpon-olt_{$ztePon}",
+                    " onu {$onuId} type {$onuType} sn {$sn}",
+                    "exit",
+                    "interface gpon-onu_{$ztePon}:{$onuId}",
+                    " name {$name}",
+                    " description \"{$name}\"",
+                    " tcont {$tcont} profile default",
+                    " gemport {$gemport} tcont {$tcont}",
+                    " switchport mode trunk vport 1",
+                    " service-port {$servicePort} vport 1 user-vlan {$vlan} vlan {$vlan}",
+                    "exit",
+                    "pon-onu-mng gpon-onu_{$ztePon}:{$onuId}",
+                    " service 1 gemport {$gemport} vlan {$vlan}",
+                    " vlan port eth_0/1 mode tag vlan {$vlan}",
+                    " exit",
+                    "exit",
+                    "write"
+                ];
+            }
+            break;
+
+        case 'huawei':
+            // Huawei: frame/slot/port (e.g. 0/0/1) -> interface gpon 0/0, ont add 1
+            $parts = explode('/', $pon);
+            $hwSlot = "0/0";
+            $hwPort = "1";
+            if (count($parts) === 3) {
+                $hwSlot = "{$parts[0]}/{$parts[1]}";
+                $hwPort = $parts[2];
+            } elseif (count($parts) === 2) {
+                $hwSlot = "0/{$parts[0]}";
+                $hwPort = $parts[1];
+            } elseif (count($parts) === 1) {
+                $hwPort = $parts[0];
+            }
+
+            if ($ponType === 'epon') {
+                $cmds = [
+                    "// === [HUAWEI EPON ONT REGISTRATION] ===",
+                    "enable",
+                    "config",
+                    "interface epon {$hwSlot}",
+                    " ont add {$hwPort} {$onuId} mac-auth \"{$sn}\" oam ont-lineprofile-id {$lineProfile} ont-srvprofile-id {$srvProfile} desc \"{$name}\"",
+                    " ont port native-vlan {$hwPort} {$onuId} eth 1 vlan {$vlan} priority 0",
+                    "quit",
+                    "service-port vlan {$vlan} epon {$hwSlot}/{$hwPort} ont {$onuId} multi-service user-vlan {$vlan} tag-transform translate",
+                    "save"
+                ];
+            } else {
+                $cmds = [
+                    "// === [HUAWEI GPON ONT REGISTRATION (MA5608T/MA5600/MA5800)] ===",
+                    "enable",
+                    "config",
+                    "interface gpon {$hwSlot}",
+                    " ont add {$hwPort} {$onuId} sn-auth \"{$sn}\" omci ont-lineprofile-id {$lineProfile} ont-srvprofile-id {$srvProfile} desc \"{$name}\"",
+                    " ont port native-vlan {$hwPort} {$onuId} eth 1 vlan {$vlan} priority 0",
+                    "quit",
+                    "service-port vlan {$vlan} gpon {$hwSlot}/{$hwPort} ont {$onuId} multi-service user-vlan {$vlan} tag-transform translate",
+                    "save"
+                ];
+            }
+            break;
+
+        case 'hioso':
+        case 'hsgq':
+            $pt = ($ponType === 'gpon') ? 'gpon' : 'epon';
+            $authType = ($ponType === 'gpon') ? 'sn' : 'mac';
+            $hPon = (strpos($pon, '/') !== false) ? $pon : "0/{$pon}";
+            $cmds = [
+                "! === [" . strtoupper($brand) . " " . strtoupper($pt) . " ONU REGISTRATION] ===",
+                "enable",
+                "config",
+                "interface {$pt} {$hPon}",
+                " onu {$onuId} {$authType} {$sn}",
+                " onu {$onuId} name {$name}",
+                " onu {$onuId} description {$name}",
+                " onu {$onuId} vlan-mode tag {$vlan}",
+                "exit",
+                "exit",
+                "write"
+            ];
+            break;
+
+        case 'vsol':
+            $vPon = (strpos($pon, '/') !== false) ? $pon : "1/1/{$pon}";
+            $authType = ($ponType === 'epon') ? 'mac' : 'sn';
+            $cmds = [
+                "! === [VSOL V1600 " . strtoupper($ponType) . " ONU REGISTRATION] ===",
+                "enable",
+                "configure terminal",
+                "interface {$ponType}-olt_{$vPon}",
+                " onu {$onuId} type {$onuType} {$authType} {$sn}",
+                "exit",
+                "interface {$ponType}-onu_{$vPon}:{$onuId}",
+                " name {$name}",
+                " description {$name}",
+                " native-vlan 1 {$vlan}",
+                "exit",
+                "exit",
+                "write"
+            ];
+            break;
+
+        case 'cdata':
+            $pt = ($ponType === 'gpon') ? 'gpon' : 'epon';
+            $authType = ($ponType === 'gpon') ? 'sn' : 'mac';
+            $cPon = (strpos($pon, '/') !== false) ? $pon : "0/{$pon}";
+            $cmds = [
+                "! === [C-DATA " . strtoupper($pt) . " ONU REGISTRATION] ===",
+                "enable",
+                "config",
+                "interface {$pt} {$cPon}",
+                " onu add {$onuId} {$authType} {$sn} type {$onuType}",
+                " onu name {$onuId} {$name}",
+                " onu vlan {$onuId} tag {$vlan}",
+                "exit",
+                "exit",
+                "write"
+            ];
+            break;
+
+        case 'bdcom':
+            $pt = ($ponType === 'gpon') ? 'gpon' : 'epon';
+            $authType = ($ponType === 'gpon') ? 'sn' : 'mac';
+            $bPon = (strpos($pon, '/') !== false) ? $pon : "0/{$pon}";
+            $cmds = [
+                "! === [BDCOM " . strtoupper($pt) . " ONU REGISTRATION] ===",
+                "enable",
+                "configure terminal",
+                "interface ".strtoupper($pt)."{$bPon}",
+                " {$pt} bind-onu {$authType} {$sn} sequence {$onuId}",
+                "exit",
+                "interface ".strtoupper($pt)."{$bPon}:{$onuId}",
+                " description {$name}",
+                " {$pt} onu port 1 c-vlan {$vlan}",
+                "exit",
+                "exit",
+                "write"
+            ];
+            break;
+
+        default:
+            $cmds = [
+                "! === [GENERIC ONU REGISTRATION SCRIPT] ===",
+                "enable",
+                "configure terminal",
+                "interface pon {$pon}",
+                " register onu {$onuId} sn {$sn} name {$name} vlan {$vlan}",
+                "exit",
+                "write"
+            ];
+            break;
+    }
+
+    return [
+        'title' => $title,
+        'brand' => $brand,
+        'commands' => $cmds,
+        'script_text' => implode("\n", $cmds)
+    ];
+}
 
 function getCliCommands($brand, $action, $params = [])
 {
@@ -267,6 +516,10 @@ function getCliCommands($brand, $action, $params = [])
             return getDeleteCommands($brand, $params);
         case 'show_onu':
             return getShowOnuCommands($brand, $params);
+        case 'optical_check':
+            return getOpticalCheckCommands($brand, $params);
+        case 'reboot_onu':
+            return getRebootCommands($brand, $params);
         default:
             return [];
     }
@@ -276,18 +529,14 @@ function getEnableCommands($brand)
 {
     switch ($brand) {
         case 'zte':
-            return ['enable', 'configure terminal'];
-        case 'huawei':
-            return ['enable', 'config'];
-        case 'hioso':
-        case 'hsgq':
-            return ['enable', 'config'];
         case 'vsol':
-            return ['enable', 'configure terminal'];
-        case 'cdata':
-            return ['enable', 'config'];
         case 'bdcom':
             return ['enable', 'configure terminal'];
+        case 'huawei':
+        case 'hioso':
+        case 'hsgq':
+        case 'cdata':
+            return ['enable', 'config'];
         default:
             return ['enable'];
     }
@@ -341,127 +590,12 @@ function getUnconfiguredCommands($brand, $params)
 
 function getProvisionCommands($brand, $params)
 {
-    $pon = $params['pon'] ?? '1/1/1';
-    $onuId = $params['onu_id'] ?? 1;
-    $sn = $params['sn'] ?? '';
-    $name = $params['name'] ?? 'ONU';
-    $onuType = $params['onu_type'] ?? 'default';
-    $vlan = $params['vlan'] ?? 100;
-    $ponType = strtolower($params['pon_type'] ?? 'gpon');
-    if ($ponType === 'gepon') $ponType = 'epon';
-
-    switch ($brand) {
-        case 'zte':
-            if ($ponType === 'epon') {
-                return [
-                    'enable',
-                    'configure terminal',
-                    "interface epon-olt_{$pon}",
-                    "onu {$onuId} type {$onuType} mac {$sn}",
-                    "exit",
-                    "interface epon-onu_{$pon}:{$onuId}",
-                    "name {$name}",
-                    "switchport mode trunk vport 1",
-                    "vport-mode port 1 vlan-mode tag {$vlan}",
-                    "exit",
-                    "exit",
-                    "write"
-                ];
-            } else {
-                return [
-                    'enable',
-                    'configure terminal',
-                    "interface gpon-olt_{$pon}",
-                    "onu {$onuId} type {$onuType} sn {$sn}",
-                    "exit",
-                    "interface gpon-onu_{$pon}:{$onuId}",
-                    "name {$name}",
-                    "tcont 1 profile default",
-                    "gemport 1 tcont 1",
-                    "switchport mode trunk vport 1",
-                    "service-port 1 vport 1 user-vlan {$vlan} vlan {$vlan}",
-                    "exit",
-                    "exit",
-                    "write"
-                ];
-            }
-        case 'huawei':
-            if ($ponType === 'epon') {
-                return [
-                    'enable',
-                    'config',
-                    "interface epon 0/{$pon}",
-                    "ont add {$pon} {$onuId} mac-auth \"{$sn}\" oam ont-lineprofile-id 1 ont-srvprofile-id 1 desc \"{$name}\"",
-                    "ont port native-vlan {$pon} {$onuId} eth 1 vlan {$vlan} priority 0",
-                    "quit",
-                    "save"
-                ];
-            } else {
-                return [
-                    'enable',
-                    'config',
-                    "interface gpon 0/{$pon}",
-                    "ont add {$pon} {$onuId} sn-auth \"{$sn}\" omci ont-lineprofile-id 1 ont-srvprofile-id 1 desc \"{$name}\"",
-                    "ont port native-vlan {$pon} {$onuId} eth 1 vlan {$vlan} priority 0",
-                    "quit",
-                    "save"
-                ];
-            }
-        case 'hioso':
-        case 'hsgq':
-            $pt = ($ponType === 'gpon') ? 'gpon' : 'epon';
-            $authType = ($ponType === 'gpon') ? 'sn' : 'mac';
-            return [
-                'enable',
-                'config',
-                "interface {$pt} 0/{$pon}",
-                "onu {$onuId} {$authType} {$sn}",
-                "onu {$onuId} name {$name}",
-                "exit",
-                "exit",
-                "write"
-            ];
-        case 'vsol':
-            return [
-                'enable',
-                'configure terminal',
-                "interface {$ponType}-olt_{$pon}",
-                "onu {$onuId} type {$onuType} " . ($ponType === 'epon' ? 'mac' : 'sn') . " {$sn}",
-                "exit",
-                "interface {$ponType}-onu_{$pon}:{$onuId}",
-                "name {$name}",
-                "exit",
-                "exit",
-                "write"
-            ];
-        case 'cdata':
-            $pt = ($ponType === 'gpon') ? 'gpon' : 'epon';
-            $authType = ($ponType === 'gpon') ? 'sn' : 'mac';
-            return [
-                'enable',
-                'config',
-                "interface {$pt} 0/{$pon}",
-                "onu add {$onuId} {$authType} {$sn} type {$onuType}",
-                "onu name {$onuId} {$name}",
-                "exit",
-                "exit",
-                "write"
-            ];
-        case 'bdcom':
-            $pt = ($ponType === 'gpon') ? 'gpon' : 'epon';
-            $authType = ($ponType === 'gpon') ? 'sn' : 'mac';
-            return [
-                'enable',
-                'configure terminal',
-                "interface ".strtoupper($pt)."0/{$pon}",
-                "{$pt} bind-onu {$authType} {$sn} sequence {$onuId}",
-                "exit",
-                "exit",
-                "write"
-            ];
-        default:
-            return [];
-    }
+    $res = generateRegistrationScript($brand, $params);
+    // Filter out comments starting with ! or //
+    return array_values(array_filter($res['commands'], function($line) {
+        $trimmed = trim($line);
+        return $trimmed !== '' && strpos($trimmed, '!') !== 0 && strpos($trimmed, '//') !== 0;
+    }));
 }
 
 function getDeleteCommands($brand, $params)
@@ -568,6 +702,128 @@ function getShowOnuCommands($brand, $params)
             return ['enable'];
     }
 }
+
+function getOpticalCheckCommands($brand, $params)
+{
+    $pon = $params['pon'] ?? '1/1/1';
+    $onuId = $params['onu_id'] ?? 1;
+    $ponType = strtolower($params['pon_type'] ?? 'gpon');
+    if ($ponType === 'gepon') $ponType = 'epon';
+
+    switch ($brand) {
+        case 'zte':
+            return [
+                'enable',
+                "show pon power attenuation {$ponType}-onu_{$pon}:{$onuId}",
+                "show {$ponType} optical-power-info {$ponType}-onu_{$pon}:{$onuId}"
+            ];
+        case 'huawei':
+            return [
+                'enable',
+                'config',
+                "interface {$ponType} 0/{$pon}",
+                "display ont optical-info {$pon} {$onuId}"
+            ];
+        case 'vsol':
+            return [
+                'enable',
+                "show {$ponType} onu optical-power {$ponType}-olt_{$pon}:{$onuId}"
+            ];
+        case 'cdata':
+            $pt = ($ponType === 'gpon') ? 'gpon' : 'epon';
+            return [
+                'enable',
+                'config',
+                "show onu optical-power {$pt} 0/{$pon} {$onuId}"
+            ];
+        case 'hioso':
+        case 'hsgq':
+            $pt = ($ponType === 'gpon') ? 'gpon' : 'epon';
+            return [
+                'enable',
+                "show pon onu optical-info {$pt} 0/{$pon} {$onuId}"
+            ];
+        case 'bdcom':
+            $pt = ($ponType === 'gpon') ? 'gpon' : 'epon';
+            return [
+                'enable',
+                "show {$pt} optical-transceiver-power interface ".strtoupper($pt)."0/{$pon}:{$onuId}"
+            ];
+        default:
+            return ['enable'];
+    }
+}
+
+function getRebootCommands($brand, $params)
+{
+    $pon = $params['pon'] ?? '1/1/1';
+    $onuId = $params['onu_id'] ?? 1;
+    $ponType = strtolower($params['pon_type'] ?? 'gpon');
+    if ($ponType === 'gepon') $ponType = 'epon';
+
+    switch ($brand) {
+        case 'zte':
+            return [
+                'enable',
+                'configure terminal',
+                "pon-onu-mng {$ponType}-onu_{$pon}:{$onuId}",
+                "reboot",
+                "exit",
+                "exit"
+            ];
+        case 'huawei':
+            return [
+                'enable',
+                'config',
+                "interface {$ponType} 0/{$pon}",
+                "ont reset {$pon} {$onuId}",
+                "quit"
+            ];
+        case 'vsol':
+            return [
+                'enable',
+                'configure terminal',
+                "interface {$ponType}-olt_{$pon}",
+                "onu reset {$onuId}",
+                "exit",
+                "exit"
+            ];
+        case 'cdata':
+            $pt = ($ponType === 'gpon') ? 'gpon' : 'epon';
+            return [
+                'enable',
+                'config',
+                "interface {$pt} 0/{$pon}",
+                "onu reset {$onuId}",
+                "exit",
+                "exit"
+            ];
+        case 'hioso':
+        case 'hsgq':
+            $pt = ($ponType === 'gpon') ? 'gpon' : 'epon';
+            return [
+                'enable',
+                'config',
+                "interface {$pt} 0/{$pon}",
+                "onu reboot {$onuId}",
+                "exit",
+                "exit"
+            ];
+        case 'bdcom':
+            $pt = ($ponType === 'gpon') ? 'gpon' : 'epon';
+            return [
+                'enable',
+                'configure terminal',
+                "interface ".strtoupper($pt)."0/{$pon}",
+                "{$pt} reboot-onu sequence {$onuId}",
+                "exit",
+                "exit"
+            ];
+        default:
+            return [];
+    }
+}
+
 // ====================== CLI OUTPUT PARSERS ======================
 
 function parseUnconfiguredOnus($brand, $output, $pon = '')
@@ -766,7 +1022,7 @@ function getActiveOltDevices()
 
 function getOltOnusByDevice($oltId)
 {
-    return fetchAll("SELECT o.*, c.name as customer_name, c.pppoe_username 
+    return fetchAll("SELECT o.*, c.name as customer_name, c.pppoe_username, c.phone as customer_phone, c.address as customer_address, c.status as customer_status
                      FROM olt_onus o 
                      LEFT JOIN customers c ON o.customer_id = c.id 
                      WHERE o.olt_device_id = ? 
@@ -775,24 +1031,73 @@ function getOltOnusByDevice($oltId)
 
 function getOltOnusByPon($oltId, $ponPort)
 {
-    return fetchAll("SELECT o.*, c.name as customer_name, c.pppoe_username 
+    return fetchAll("SELECT o.*, c.name as customer_name, c.pppoe_username, c.phone as customer_phone, c.address as customer_address, c.status as customer_status
                      FROM olt_onus o 
                      LEFT JOIN customers c ON o.customer_id = c.id 
                      WHERE o.olt_device_id = ? AND o.pon_port = ? 
                      ORDER BY o.onu_id ASC", [(int)$oltId, $ponPort]);
 }
 
-function saveOnuData($oltId, $ponPort, $onuId, $data)
+function getOltOnuById($id)
 {
-    $existing = fetchOne(
-        "SELECT id FROM olt_onus WHERE olt_device_id = ? AND pon_port = ? AND onu_id = ?",
-        [(int)$oltId, $ponPort, (int)$onuId]
-    );
+    return fetchOne("SELECT o.*, d.name as olt_name, d.brand as olt_brand, d.host as olt_host, d.pon_type,
+                            c.name as customer_name, c.pppoe_username, c.phone as customer_phone, c.address as customer_address, c.status as customer_status, c.router_id
+                     FROM olt_onus o
+                     LEFT JOIN olt_devices d ON o.olt_device_id = d.id
+                     LEFT JOIN customers c ON o.customer_id = c.id
+                     WHERE o.id = ?", [(int)$id]);
+}
+
+function getOltOnuBySn($sn)
+{
+    return fetchOne("SELECT o.*, d.name as olt_name, d.brand as olt_brand, d.host as olt_host, d.pon_type,
+                            c.name as customer_name, c.pppoe_username
+                     FROM olt_onus o
+                     LEFT JOIN olt_devices d ON o.olt_device_id = d.id
+                     LEFT JOIN customers c ON o.customer_id = c.id
+                     WHERE o.serial_number = ?", [trim($sn)]);
+}
+
+function deleteOltOnuById($id)
+{
+    return query("DELETE FROM olt_onus WHERE id = ?", [(int)$id]);
+}
+
+function saveOnuData($oltId, $ponPortOrData, $onuId = null, $data = [])
+{
+    if (is_array($ponPortOrData)) {
+        $data = $ponPortOrData;
+        $ponPort = $data['pon_port'] ?? '1/1/1';
+        $onuId = (int)($data['onu_id'] ?? 1);
+    } else {
+        $ponPort = (string)$ponPortOrData;
+        $onuId = (int)$onuId;
+    }
+
+    $sn = $data['serial_number'] ?? ($data['sn'] ?? '');
+
+    $existing = null;
+    if (!empty($sn)) {
+        $existing = fetchOne(
+            "SELECT id FROM olt_onus WHERE olt_device_id = ? AND ( (pon_port = ? AND onu_id = ?) OR serial_number = ? )",
+            [(int)$oltId, $ponPort, (int)$onuId, $sn]
+        );
+    } else {
+        $existing = fetchOne(
+            "SELECT id FROM olt_onus WHERE olt_device_id = ? AND pon_port = ? AND onu_id = ?",
+            [(int)$oltId, $ponPort, (int)$onuId]
+        );
+    }
 
     $data['updated_at'] = date('Y-m-d H:i:s');
+    if (!empty($sn)) {
+        $data['serial_number'] = $sn;
+        unset($data['sn']);
+    }
 
     if ($existing) {
-        return update('olt_onus', $data, 'id = ?', [$existing['id']]);
+        update('olt_onus', $data, 'id = ?', [$existing['id']]);
+        return $existing['id'];
     } else {
         $data['olt_device_id'] = (int)$oltId;
         $data['pon_port'] = $ponPort;
@@ -801,3 +1106,4 @@ function saveOnuData($oltId, $ponPort, $onuId, $data)
         return insert('olt_onus', $data);
     }
 }
+

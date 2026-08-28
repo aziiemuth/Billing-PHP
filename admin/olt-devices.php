@@ -143,10 +143,8 @@ ob_start();
 </div>
 
 <!-- Action Buttons -->
-<div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+<div style="margin-bottom: 20px;">
     <button onclick="showAddModal()" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah OLT</button>
-    <a href="olt-monitor.php" class="btn btn-info"><i class="fas fa-chart-bar"></i> ONU Monitoring</a>
-    <a href="olt-provision.php" class="btn btn-success"><i class="fas fa-plus-circle"></i> Provisioning ONU</a>
 </div>
 
 <!-- Devices Table -->
